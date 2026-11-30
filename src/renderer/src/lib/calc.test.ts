@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '@shared/defaults'
 import type { Formula, Material } from '@shared/types'
-import { sharedDecimals, buildAccordIndex, computeFormula, diffVersions, evoAxis, evoAxisInv, evolution, ifraStatus, moveRow, parseNum, reduceAccordRow, removeRow, roundToStep, sectionBlocks, stepRow, rowIfraEntry, scaleRows } from './calc'
+import { exactCounts, sharedDecimals, buildAccordIndex, computeFormula, diffVersions, evoAxis, evoAxisInv, evolution, ifraStatus, moveRow, parseNum, reduceAccordRow, removeRow, roundToStep, sectionBlocks, stepRow, rowIfraEntry, scaleRows } from './calc'
 import { SEED_VERSION, seedMaterials, upgradeSeedLibrary } from '@/data/seedMaterials'
 
 const now = new Date().toISOString()
@@ -554,5 +554,18 @@ describe('moving rows between dividers', () => {
     expect(view(stepRow(rows, 'c', -1))).toBe('a b c |A d |B e')
     expect(view(stepRow(rows, 'd', 1))).toBe('a b |A c |B d e')
     expect(view(stepRow(rows, 'e', -1))).toBe('a b |A c d e')
+  })
+})
+
+describe('exactCounts', () => {
+  it('reduces to the smallest whole numbers with the same proportions', () => {
+    expect(exactCounts([0.35, 0.1, 1.25])).toEqual([7, 2, 25])
+    expect(exactCounts([10, 5, 20])).toEqual([2, 1, 4])
+    expect(exactCounts([3, 7, 1])).toEqual([3, 7, 1])
+    expect(exactCounts([0.5, 1.5])).toEqual([1, 3])
+  })
+  it('keeps empty rows at zero', () => {
+    expect(exactCounts([0, 2, 4])).toEqual([0, 1, 2])
+    expect(exactCounts([0, 0])).toEqual([0, 0])
   })
 })
