@@ -179,6 +179,8 @@ async function printPdf(html: string, defaultName: string): Promise<string | nul
       const slicePx = Math.floor(pageH * pxPerPt)
       for (let y = 0, page = 0; y < canvas.height; y += slicePx, page++) {
         const h = Math.min(slicePx, canvas.height - y)
+        // a sliver left by rounding (a 297 mm sheet is 1122.5 px, captured as 1123) is not a page
+        if (page > 0 && h < slicePx * 0.02) break
         const slice = document.createElement('canvas')
         slice.width = canvas.width
         slice.height = h
