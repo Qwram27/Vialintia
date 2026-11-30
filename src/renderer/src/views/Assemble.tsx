@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Assembly, Formula } from '@shared/types'
 import { currentVersion, familyById, useAccordIndex, useMaterialMap, useStore } from '@/store/store'
 import { confirmDialog, navigate, toast } from '@/store/ui'
-import { computeFormula, fmt, fmtSmart, roundToStep } from '@/lib/calc'
+import { computeFormula, exactCounts, fmt, fmtSmart, roundToStep } from '@/lib/calc'
 import { uid } from '@/lib/id'
 import { concLabel } from '@/lib/archive'
 import { NumberInput } from '@/components/NumberInput'
@@ -21,6 +21,8 @@ export function Assemble({ id }: { id: string }) {
     [formula, version, materials, settings, accords]
   )
   const [editing, setEditing] = useState<string | null>(null)
+  const [pick, setPick] = useState<number | null>(null) // chosen multiple of the exact formula
+  const [rounded, setRounded] = useState(false) // fallback: rounded to fit the asked batch
   if (!formula || !version || !calc) {
     return (
       <div className="page">
@@ -50,18 +52,51 @@ export function Assemble({ id }: { id: string }) {
     updateFormula(id, (f: Formula) => ({ ...f, assemblies: fn(f.assemblies ?? []) }), { history: false })
   const patchDraft = (fn: (a: Assembly) => Assembly) => save((list) => list.map((a) => (a.id === draft?.id ? fn(a) : a)))
 
+  // ---- the plan: every amount a whole drop / balance step, in the formula's exact proportions
+  const included = calc.rows.filter((x) => x.material && x.batchGrams > 0)
+  const base = exactCounts(included.map((x) => x.row.amount))
+  const baseSum = base.reduce((s, v) => s + v, 0)
+  const gPerCount = drops ? dropG : step // grams of concentrate in one count (a drop / a balance step)
+  const perN = baseSum * gPerCount // concentrate at the smallest exact size
+  const f = calc.neatShare > 0 ? calc.neatShare : 1
+  const productPerConc = formula.concentration > 0 ? Math.max(1, (f * 100) / formula.concentration) : 1
+  const askedConc = calc.batch.concentrateG
+  const bottles = formula.batch.mode === 'bottles'
+  const fitN = perN > 0 ? Math.max(1, bottles ? Math.floor(askedConc / perN + 1e-6) : Math.round(askedConc / perN)) : 1
+  const n = Math.max(1, pick ?? fitN)
+  const tooBig = perN > askedConc * 1.5
+  // n at which the counts equal the amounts as written (if the written amounts are whole counts)
+  const writtenN = included.length && base[0] > 0 ? included[0].row.amount / (base[0] * (drops ? 1 : step)) : 0
+  const asWritten = Math.abs(n - writtenN) < 1e-6
+  const exactTargets = base.map((v) => (drops ? v * n : r(v * n * step)))
+  const roundTargets = included.map((x) => (drops ? toDrops(x.batchGrams) : r(x.batchGrams)))
+  const worst = included.reduce((w, x, i) => {
+    const g = drops ? roundTargets[i] * dropG : roundTargets[i]
+    return x.batchGrams > 0 ? Math.max(w, Math.abs(g - x.batchGrams) / x.batchGrams) : w
+  }, 0)
+  const useRound = rounded && worst > 0
+  const targets = useRound ? roundTargets : exactTargets
+  const planConc = targets.reduce((s, v) => s + v, 0) * (drops ? dropG : 1)
+  const planProductG = planConc * productPerConc
+  const planAlcohol = planProductG - planConc
+  const planMl = settings.productDensity > 0 ? planProductG / settings.productDensity : 0
+  const sizeLabel = (ml: number, g: number) => (bottles ? `${fmt(ml, ml < 10 ? 2 : 1)} ml` : `${fmt(g, 2)} g`)
+  const asked = bottles
+    ? formula.batch.bottles > 1
+      ? `${formula.batch.bottles} × ${Number(formula.batch.bottleMl.toFixed(3))} ml`
+      : `${Number(formula.batch.bottleMl.toFixed(3))} ml`
+    : `${Number(formula.batch.massG.toFixed(3))} g`
+
   const start = () => {
     const a: Assembly = {
       id: uid(),
       versionId: version.id,
       startedAt: new Date().toISOString(),
-      concentrateG: calc.batch.concentrateG,
-      alcoholG: r(calc.batch.alcoholG),
+      concentrateG: planConc,
+      alcoholG: r(planAlcohol),
       alcoholActual: null,
       unit: drops ? 'drops' : 'g',
-      rows: calc.rows
-        .filter((x) => x.material && x.batchGrams > 0)
-        .map((x) => ({ rowId: x.row.id, materialId: x.row.materialId, dilution: x.row.dilution, target: drops ? toDrops(x.batchGrams) : r(x.batchGrams), actual: null }))
+      rows: included.map((x, i) => ({ rowId: x.row.id, materialId: x.row.materialId, dilution: x.row.dilution, target: targets[i], actual: null }))
     }
     save((list) => [...list.filter((x) => x.finishedAt), a])
   }
@@ -86,34 +121,76 @@ export function Assemble({ id }: { id: string }) {
   )
 
   if (!draft) {
-    const b = calc.batch
+    const unitWord = drops ? 'drop' : `${String(step)} g step`
     return (
       <div className="page asm">
         {head}
         <div className="card card-pad">
           <h3 className="card-title">Batch</h3>
           <div className="stat-row"><span className="k">Version</span><span className="v">{version.label}</span></div>
-          <div className="stat-row">
-            <span className="k">Batch</span>
-            <span className="v">{formula.batch.mode === 'bottles' ? `${formula.batch.bottles} × ${fmtSmart(formula.batch.bottleMl)} ml` : `${fmt(b.productG, 2)} g product`}</span>
-          </div>
-          {drops ? (
-            <div className="stat-row">
-              <span className="k">Concentrate to count</span>
-              <span className="v">{fmt(calc.rows.reduce((s, x) => s + (x.material ? toDrops(x.batchGrams) : 0), 0), 0)} drops · ≈ {show(r(b.concentrateG))} g</span>
+
+          {useRound ? (
+            <div className="asm-size">
+              <span className="v">{sizeLabel(planMl, planProductG)}</span>
+              <span className="hint">rounded to fit · largest change ±{fmt(worst * 100, 1)}%</span>
             </div>
           ) : (
-            <div className="stat-row"><span className="k">Materials together</span><span className="v">{show(r(b.concentrateG))} g</span></div>
+            <div className="asm-size">
+              <button type="button" className="btn asm-size-btn" disabled={n <= 1} onClick={() => setPick(n - 1)} aria-label="Smaller">
+                −
+              </button>
+              <span className="mid">
+                <span className="v">{sizeLabel(planMl, planProductG)}</span>
+                <span className="hint">
+                  you asked for {asked}
+                  {asWritten ? ' · as written' : ''}
+                </span>
+              </span>
+              <button type="button" className="btn asm-size-btn" onClick={() => setPick(n + 1)} aria-label="Bigger">
+                +
+              </button>
+            </div>
           )}
-          <div className="stat-row"><span className="k">Then alcohol</span><span className="v">{show(r(b.alcoholG))} g · {fmt(b.alcoholMl, 1)} ml</span></div>
-          <div className="stat-row"><span className="k">Ingredients</span><span className="v">{calc.rows.filter((x) => x.material && x.batchGrams > 0).length}</span></div>
-          {calc.rows.some((x) => x.material && x.batchGrams > 0 && x.row.dilution < 100) && (
+
+          {useRound ? (
+            <p className="small asm-note">
+              Amounts are rounded to the {unitWord}, so the proportions are a little off.{' '}
+              <button type="button" className="linkish" onClick={() => setRounded(false)}>Back to exact</button>
+            </p>
+          ) : (
+            <p className="small asm-note">
+              <b>Exact:</b> every amount is a whole {unitWord} in the formula&apos;s exact proportions — nothing is rounded. That is
+              why the size moves in steps; pick one with − / +.
+            </p>
+          )}
+          {!useRound && tooBig && worst > 0 && (
+            <p className="small asm-note">
+              The smallest exact batch is bigger than you asked — some amounts in the formula share no common {unitWord}.{' '}
+              <button type="button" className="linkish" onClick={() => setRounded(true)}>
+                Round to fit {asked} instead (largest change ±{fmt(worst * 100, 1)}%)
+              </button>
+            </p>
+          )}
+
+          {drops ? (
+            <div className="stat-row">
+              <span className="k">Materials together</span>
+              <span className="v">{fmt(targets.reduce((s, v) => s + v, 0), 0)} drops · ≈ {show(r(planConc))} g</span>
+            </div>
+          ) : (
+            <div className="stat-row"><span className="k">Materials together</span><span className="v">{show(r(planConc))} g</span></div>
+          )}
+          <div className="stat-row">
+            <span className="k">Then alcohol</span>
+            <span className="v">{show(r(planAlcohol))} g · {fmt(planAlcohol / (settings.ethanolDensity || 0.789), 1)} ml</span>
+          </div>
+          <div className="stat-row"><span className="k">Ingredients</span><span className="v">{included.length}</span></div>
+          {included.some((x) => x.row.dilution < 100) && (
             <p className="faint small">
               Diluted materials are weighed as their solutions — the alcohol amount already allows for the solvent they bring.
             </p>
           )}
-          <p className="faint small">Change the batch size in the formula (Setup → Batch) before you start.</p>
-          <button className="btn btn-primary mt" disabled={!(b.concentrateG > 0) || calc.rows.length === 0} onClick={start}>
+          <button className="btn btn-primary mt" disabled={!(planConc > 0) || included.length === 0} onClick={start}>
             Start
           </button>
         </div>
@@ -136,6 +213,11 @@ export function Assemble({ id }: { id: string }) {
   const doneTarget = draft.rows.filter((x) => x.actual != null).reduce((s, x) => s + x.target, 0)
   const deviation = ru(weighed - doneTarget)
 
+  // alcohol follows what really went in, so the concentration stays exact
+  const plannedAll = draft.rows.reduce((s, x) => s + x.target, 0)
+  const goingIn = draft.rows.reduce((s, x) => s + (x.actual ?? x.target), 0)
+  const alcTarget = plannedAll > 0 ? r((draft.alcoholG * goingIn) / plannedAll) : draft.alcoholG
+  const alcAdjusted = alcTarget !== draft.alcoholG
   const alcoholDone = draft.alcoholActual != null
   const allDone = current === -1 && alcoholDone
   const amount = (v: number) => (drops ? `${fmt(v, 0)} drop${v === 1 ? '' : 's'}` : `${show(v)} g`)
@@ -215,29 +297,31 @@ export function Assemble({ id }: { id: string }) {
           <span className="asm-no">+</span>
           <span className="asm-what">
             <span className="nm">Alcohol</span>
-            <span className="sub">top up last · {fmt(calc.batch.alcoholMl, 1)} ml</span>
+            <span className="sub">top up last · {fmt(alcTarget / (settings.ethanolDensity || 0.789), 1)} ml</span>
           </span>
           <span className="asm-amt">
             {editing === 'alcohol' ? (
               <NumberInput
                 className="input asm-input"
-                value={draft.alcoholActual ?? draft.alcoholG}
+                value={draft.alcoholActual ?? alcTarget}
                 min={0}
                 autoFocus
                 onCommit={(v) => {
-                  patchDraft((a) => ({ ...a, alcoholActual: r(v ?? a.alcoholG) }))
+                  patchDraft((a) => ({ ...a, alcoholActual: r(v ?? alcTarget) }))
                   setEditing(null)
                 }}
               />
             ) : (
               <button type="button" className="asm-amt-btn" onClick={() => setEditing('alcohol')}>
-                <span className="v">{show(draft.alcoholActual ?? draft.alcoholG)} g</span>
+                <span className="v">{show(draft.alcoholActual ?? alcTarget)} g</span>
                 <span className="hint">
-                  {draft.alcoholActual != null && draft.alcoholActual !== draft.alcoholG
-                    ? `planned ${show(draft.alcoholG)} g`
+                  {draft.alcoholActual != null && draft.alcoholActual !== alcTarget
+                    ? `should be ${show(alcTarget)} g`
                     : drops
-                      ? 'on the scale'
-                      : `scale ${show(r(reading + (draft.alcoholActual ?? draft.alcoholG)))} g`}
+                      ? alcAdjusted ? `adjusted · planned ${show(draft.alcoholG)} g` : 'on the scale'
+                      : alcAdjusted
+                        ? `adjusted · scale ${show(r(reading + alcTarget))} g`
+                        : `scale ${show(r(reading + alcTarget))} g`}
                 </span>
               </button>
             )}
@@ -248,7 +332,7 @@ export function Assemble({ id }: { id: string }) {
             aria-label={alcoholDone ? 'Undo' : 'In'}
             onClick={() => {
               setEditing(null)
-              patchDraft((a) => ({ ...a, alcoholActual: a.alcoholActual != null ? null : a.alcoholG }))
+              patchDraft((a) => ({ ...a, alcoholActual: a.alcoholActual != null ? null : alcTarget }))
             }}
           >
             <IconCheck size={18} />
@@ -258,7 +342,7 @@ export function Assemble({ id }: { id: string }) {
 
       {doneCount > 0 && Math.abs(deviation) > 0 && (
         <p className="faint small asm-dev">
-          So far {deviation > 0 ? 'more' : 'less'} than planned by {showU(Math.abs(deviation))} {U} ({showU(ru(weighed))} instead of {showU(ru(doneTarget))} {U}).
+          So far {deviation > 0 ? 'more' : 'less'} than planned by {showU(Math.abs(deviation))} {U} ({showU(ru(weighed))} instead of {showU(ru(doneTarget))} {U}). The alcohol is adjusted to it.
         </p>
       )}
 

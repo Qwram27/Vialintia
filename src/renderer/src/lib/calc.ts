@@ -137,6 +137,19 @@ export function roundToStep(v: number, step: number): number {
 }
 
 /**
+ * The formula reduced to its smallest whole numbers with exactly the written proportions
+ * (0.35 / 0.10 / 1.25 → 7 / 2 / 25). Multiplying these by any whole n and by the counting
+ * unit (one drop, or one balance step) gives a batch that needs no rounding at all.
+ */
+export function exactCounts(amounts: number[], maxDecimals = 4): number[] {
+  const p = 10 ** maxDecimals
+  const q = amounts.map((a) => (Number.isFinite(a) && a > 0 ? Math.round(a * p) : 0))
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
+  const g = q.reduce((x, y) => gcd(x, y), 0)
+  return q.map((v) => (g > 0 ? v / g : 0))
+}
+
+/**
  * Rescale a version's rows so the concentrate weighs `targetG` grams. Amounts are converted to
  * grams (the result is always in g) and rounded to the balance step.
  */
