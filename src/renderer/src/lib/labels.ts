@@ -1,7 +1,8 @@
 /**
  * Bottle labels: a plain black-on-white technical label, many per A4 sheet.
- * Sizes are real millimetres — the PDF page is 210 mm wide with 12.7 mm margins
- * (same as the formula sheet), so a sheet's usable area is 184.6 × 271.6 mm.
+ * Sizes are real millimetres. The page is printed edge to edge (no PDF margins) and is
+ * laid out for A4 sticker paper cut into four parts through the middles of its edges
+ * (four 105 × 148.5 mm pieces): labels are packed inside each part, never across a cut.
  */
 import type { Formula, Material } from '@shared/types'
 import { PRODUCT_PRESETS } from '@shared/defaults'
@@ -15,7 +16,7 @@ export interface LabelSize {
 }
 
 export const LABEL_SIZES: LabelSize[] = [
-  { id: 'large', name: 'Large 50 × 20 mm', w: 50, h: 20 },
+  { id: 'large', name: 'Large 50 × 25 mm', w: 50, h: 25 },
   { id: 'front', name: 'Front 40 × 17 mm', w: 40, h: 17 },
   { id: 'medium', name: 'Medium 35 × 15 mm', w: 35, h: 15 },
   { id: 'small', name: 'Small 30 × 13 mm', w: 30, h: 13 },
@@ -51,9 +52,15 @@ export interface LabelData {
   sub: string // under the name's hairline: "CAS 24851-98-7" (materials)
 }
 
-export const SHEET_W = 184.6
-export const SHEET_H = 270 // a hair under 271.6 so rounding never spills onto a new page
-const GAP = 2 // mm between labels (cut lines run through the gap)
+export const DEFAULT_SIZE = 'large'
+export const SHEET_W = 210 // A4, printed edge to edge
+export const SHEET_H = 297
+export const PART_W = SHEET_W / 2 // the paper is cut into four parts
+export const PART_H = SHEET_H / 2
+const EDGE = 2 // mm kept free along every edge and cut of a part
+/** Largest own size that still fits a part. */
+export const MAX_W = PART_W - 2 * EDGE
+export const MAX_H = PART_H - 2 * EDGE
 
 export function labelData(f: Formula): LabelData {
   const v = f.versions.find((x) => x.id === f.currentVersionId) ?? f.versions[f.versions.length - 1]
@@ -68,10 +75,27 @@ export function materialLabelData(m: Material, dilution = m.defaultDilution ?? 1
   return { kind: 'material', name: m.name, code: m.cas?.trim() || '—', info: dil, infoShort: dil, sub: '' }
 }
 
-export function perSheet(w: number, h: number): { cols: number; rows: number; count: number } {
-  const cols = Math.max(1, Math.floor((SHEET_W + GAP) / (w + GAP)))
-  const rows = Math.max(1, Math.floor((SHEET_H + GAP) / (h + GAP)))
-  return { cols, rows, count: cols * rows }
+/** How many labels fit one axis of a part, and the widest gap (2, 1 or 0 mm) that keeps that many. */
+function axis(size: number, room: number): { n: number; gap: number } {
+  const fit = (g: number) => Math.max(0, Math.floor((room + g + 1e-6) / (size + g)))
+  const n = Math.max(1, fit(0))
+  const gap = [2, 1, 0].find((g) => fit(g) >= n) ?? 0
+  return { n, gap }
+}
+
+export interface SheetFit {
+  cols: number // per part
+  rows: number
+  gapX: number
+  gapY: number
+  perPart: number
+  count: number // per A4 sheet (4 parts)
+}
+
+export function perSheet(w: number, h: number): SheetFit {
+  const x = axis(w, MAX_W)
+  const y = axis(h, MAX_H)
+  return { cols: x.n, rows: y.n, gapX: x.gap, gapY: y.gap, perPart: x.n * y.n, count: 4 * x.n * y.n }
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -96,22 +120,29 @@ function labelHtml(d: LabelData, o: LabelOptions): string {
 </div>`
 }
 
-/** Full HTML document: as many A4 sheets as needed, cut lines between labels. */
+/** Full HTML document: as many A4 sheets as needed, each split into four parts filled in turn. */
 export function labelsToPdfHtml(items: LabelData[], o: LabelOptions): string {
-  const { cols, count } = perSheet(o.w, o.h)
+  const fit = perSheet(o.w, o.h)
   const cells: string[] = []
-  for (let i = 0; i < Math.max(0, Math.min(o.skip, count - 1)); i++) cells.push('<div class="lb blank"></div>')
+  for (let i = 0; i < Math.max(0, Math.min(o.skip, fit.count - 1)); i++) cells.push('<div class="lb blank"></div>')
   for (const d of items) cells.push(labelHtml(d, o))
   const sheets: string[] = []
-  for (let i = 0; i < cells.length; i += count) sheets.push(`<div class="sheet">${cells.slice(i, i + count).join('')}</div>`)
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Labels</title>
+  for (let i = 0; i < cells.length; i += fit.count) {
+    const sheet = cells.slice(i, i + fit.count)
+    const parts: string[] = []
+    for (let p = 0; p < 4; p++) parts.push(`<div class="part"><div class="grid">${sheet.slice(p * fit.perPart, (p + 1) * fit.perPart).join('')}</div></div>`)
+    sheets.push(`<div class="sheet">${parts.join('')}</div>`)
+  }
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="vialintia-page" content="edge"><title>Labels</title>
 <style>
-  @page { size: A4; }
+  @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sheet { width: ${SHEET_W}mm; height: ${SHEET_H}mm; margin-bottom: ${297 - SHEET_H}mm; display: grid; grid-template-columns: repeat(${cols}, ${o.w}mm); grid-auto-rows: ${o.h}mm; gap: ${GAP}mm; align-content: start; }
-  .sheet:last-child { margin-bottom: 0; }
-  @media print { .sheet { margin-bottom: 0; break-after: page; } .sheet:last-child { break-after: auto; } }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: ${SHEET_W}mm; height: ${SHEET_H}mm; display: grid; grid-template-columns: ${PART_W}mm ${PART_W}mm; grid-template-rows: ${PART_H}mm ${PART_H}mm; overflow: hidden; }
+  @media print { .sheet { break-after: page; } .sheet:last-child { break-after: auto; } }
+  .part { width: ${PART_W}mm; height: ${PART_H}mm; display: flex; align-items: center; justify-content: center; }
+  .grid { display: grid; grid-template-columns: repeat(${fit.cols}, ${o.w}mm); grid-template-rows: repeat(${fit.rows}, ${o.h}mm); column-gap: ${fit.gapX}mm; row-gap: ${fit.gapY}mm; }
   .lb { position: relative; width: ${o.w}mm; height: ${o.h}mm; padding: calc(1.4mm * var(--k)) calc(2.2mm * var(--k)); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border: 0.15mm solid #c8c8c8; }
   .lb.blank { border: 0.15mm dashed #e4e4e4; }
   .top, .bt { display: flex; justify-content: space-between; align-items: baseline; gap: 1.2mm; text-transform: uppercase; white-space: nowrap; }
@@ -128,3 +159,6 @@ export function labelsToPdfHtml(items: LabelData[], o: LabelOptions): string {
   .bt .keep { text-transform: none; letter-spacing: .06em; }
 </style></head><body>${sheets.join('')}</body></html>`
 }
+
+/** True for documents that must be printed edge to edge (no page margins). */
+export const isEdgeToEdge = (html: string) => html.includes('name="vialintia-page" content="edge"')
