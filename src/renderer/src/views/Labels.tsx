@@ -5,7 +5,7 @@ import { toast, withProgress } from '@/store/ui'
 import { isWeb } from '@/platform'
 import { NumberInput } from '@/components/NumberInput'
 import { IconFile, IconX } from '@/components/Icons'
-import { DEFAULT_AUTHOR, LABEL_SIZES, SHEET_H, SHEET_W, labelData, labelsToPdfHtml, materialLabelData, perSheet, type LabelEntry, type LabelKind, type LabelOptions } from '@/lib/labels'
+import { DEFAULT_AUTHOR, DEFAULT_SIZE, LABEL_SIZES, MAX_H, MAX_W, SHEET_H, SHEET_W, labelData, labelsToPdfHtml, materialLabelData, perSheet, type LabelEntry, type LabelKind, type LabelOptions } from '@/lib/labels'
 
 const PX_PER_MM = 96 / 25.4
 const SHEET_PX_W = Math.ceil(SHEET_W * PX_PER_MM)
@@ -27,8 +27,8 @@ export function LabelsDialog({ kind = 'fragrance', id, onClose }: { kind?: Label
   const settings = useStore((s) => s.settings)
   const updateSettings = useStore((s) => s.updateSettings)
   const [author, setAuthor] = useState(settings.labelAuthor ?? DEFAULT_AUTHOR)
-  const [sizeId, setSizeId] = useState('front')
-  const [custom, setCustom] = useState({ w: 40, h: 22 })
+  const [sizeId, setSizeId] = useState(DEFAULT_SIZE)
+  const [custom, setCustom] = useState({ w: 50, h: 25 })
   const [volume, setVolume] = useState('10 ml')
   const [skip, setSkip] = useState(0)
 
@@ -148,11 +148,11 @@ export function LabelsDialog({ kind = 'fragrance', id, onClose }: { kind?: Label
               {sizeId === 'custom' && (
                 <div className="grid-2" style={{ marginTop: 8 }}>
                   <div className="suffix">
-                    <NumberInput value={custom.w} min={15} max={180} onCommit={(v) => setCustom((c) => ({ ...c, w: Math.max(15, v ?? 40) }))} />
+                    <NumberInput value={custom.w} min={15} max={MAX_W} onCommit={(v) => setCustom((c) => ({ ...c, w: Math.min(MAX_W, Math.max(15, v ?? 50)) }))} />
                     <span>mm W</span>
                   </div>
                   <div className="suffix">
-                    <NumberInput value={custom.h} min={10} max={120} onCommit={(v) => setCustom((c) => ({ ...c, h: Math.max(10, v ?? 22) }))} />
+                    <NumberInput value={custom.h} min={10} max={MAX_H} onCommit={(v) => setCustom((c) => ({ ...c, h: Math.min(MAX_H, Math.max(10, v ?? 25)) }))} />
                     <span>mm H</span>
                   </div>
                 </div>
@@ -185,8 +185,8 @@ export function LabelsDialog({ kind = 'fragrance', id, onClose }: { kind?: Label
 
 
             <p className="faint small" style={{ margin: 0 }}>
-              {fit.count} per A4 sheet ({fit.cols} × {fit.rows}) · {total} label{total === 1 ? '' : 's'} → {sheets} sheet{sheets === 1 ? '' : 's'}
-              {skip > 0 ? ` · first ${skip} position${skip === 1 ? '' : 's'} left free (already used)` : ''}. Print at 100 % (actual size).
+              {fit.count} per A4 sheet — {fit.perPart} in each of its 4 parts ({fit.cols} × {fit.rows}), filled part by part · {total} label{total === 1 ? '' : 's'} → {sheets} sheet{sheets === 1 ? '' : 's'}
+              {skip > 0 ? ` · first ${skip} position${skip === 1 ? '' : 's'} left free (already used)` : ''}. Print at 100 % (actual size), no fit to page.
             </p>
           </div>
 
@@ -227,7 +227,7 @@ function SheetPreview({ html, scale }: { html: string; scale: number }) {
     root.innerHTML = `<style>${css}
       :host { all: initial; display: block; }
       .pv { width: ${SHEET_PX_W}px; height: ${SHEET_PX_H}px; background: #fff; color: #000; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; transform-origin: 0 0; overflow: hidden; }
-      .pv .sheet { margin-bottom: 0; }
+      .pv .part { outline: 1px dashed #bbb; outline-offset: -1px; }
     </style><div class="pv" style="transform: scale(${scale})">${first}</div>`
   }, [html, scale])
   return <div ref={host} className="lbl-shadow" />
