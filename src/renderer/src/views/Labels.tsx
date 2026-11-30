@@ -47,7 +47,8 @@ export function LabelsDialog({ kind = 'fragrance', id, onClose }: { kind?: Label
               const f = formulas.find((x) => x.id === e.id)
               return f ? labelData(f) : null
             })()
-        return d ? Array.from({ length: Math.max(0, e.copies) }, () => d) : []
+        const shown = d && e.name?.trim() ? { ...d, name: e.name.trim() } : d
+        return shown ? Array.from({ length: Math.max(0, e.copies) }, () => shown) : []
       }),
     [entries, formulas, materials, isMat]
   )
@@ -73,7 +74,7 @@ export function LabelsDialog({ kind = 'fragrance', id, onClose }: { kind?: Label
 
   const print = async () => {
     if (!total) return toast('Nothing to print — add at least one label')
-    const name = entries.length === 1 ? `${nameOf(entries[0].id) ?? 'labels'} - labels.pdf` : 'labels.pdf'
+    const name = entries.length === 1 ? `${entries[0].name?.trim() || nameOf(entries[0].id) || 'labels'} - labels.pdf` : 'labels.pdf'
     const p = isWeb ? await window.vialintia.printPdf(html, name) : await withProgress('Exporting labels', () => window.vialintia.printPdf(html, name))
     if (p) toast('Labels saved — print at 100 % (actual size)')
   }
@@ -97,7 +98,14 @@ export function LabelsDialog({ kind = 'fragrance', id, onClose }: { kind?: Label
                 const set = (patch: Partial<LabelEntry>) => setEntries((list) => list.map((x, j) => (j === i ? { ...x, ...patch } : x)))
                 return (
                   <div key={e.id} className={`lbl-entry${isMat ? ' mat' : ''}`}>
-                    <span className="nm">{nameOf(e.id) ?? 'Missing'}</span>
+                    <input
+                      className="input input-sm lbl-name"
+                      value={e.name ?? nameOf(e.id) ?? ''}
+                      placeholder={nameOf(e.id) ?? 'Missing'}
+                      title="Name printed on the label"
+                      onChange={(ev) => set({ name: ev.target.value })}
+                      onBlur={() => !e.name?.trim() && set({ name: undefined })}
+                    />
                     {isMat && (
                       <span className="suffix lbl-dil" title="Dilution in this bottle (100 = neat)">
                         <NumberInput className="input input-sm" value={e.dilution ?? 100} min={0.001} max={100} onCommit={(v) => set({ dilution: Math.min(100, Math.max(0.001, v ?? 100)) })} />
