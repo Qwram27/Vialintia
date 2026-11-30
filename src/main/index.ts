@@ -132,7 +132,8 @@ function registerIpc(): void {
       const pdf = await win.webContents.printToPDF({
         pageSize: 'A4',
         printBackground: true,
-        margins: { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 }
+        // label sheets are laid out edge to edge; formula sheets keep the 0.5 in margin
+        margins: html.includes('name="vialintia-page" content="edge"') ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 0.5, bottom: 0.5, left: 0.5, right: 0.5 }
       })
       await fs.writeFile(res.filePath, pdf)
     } finally {

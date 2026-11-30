@@ -162,7 +162,9 @@ async function printPdf(html: string, defaultName: string): Promise<string | nul
     try {
       const doc = frame.contentDocument!
       doc.open()
-      doc.write(html.replace('</head>', '<style>html,body{background:#fff}body{padding:48px}</style></head>'))
+      // label sheets are laid out edge to edge (no margins); everything else gets the 12.7 mm page margin
+      const edge = html.includes('name="vialintia-page" content="edge"')
+      doc.write(html.replace('</head>', `<style>html,body{background:#fff}body{margin:0;padding:${edge ? 0 : 48}px}</style></head>`))
       doc.close()
       await new Promise((r) => setTimeout(r, 120))
       step(0.3)
