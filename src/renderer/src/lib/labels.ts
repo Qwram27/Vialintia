@@ -40,6 +40,7 @@ export interface LabelEntry {
   copies: number
   dilution?: number // materials: % of the material in the bottle (100 = neat)
   solvent?: string
+  name?: string // printed name, when changed in the dialog ('' / undefined = the formula's / material's own)
 }
 
 /** What one label prints. */
