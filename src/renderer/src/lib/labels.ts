@@ -40,6 +40,7 @@ export interface LabelEntry {
   copies: number
   dilution?: number // materials: % of the material in the bottle (100 = neat)
   solvent?: string
+  name?: string // printed name, when changed in the dialog ('' / undefined = the formula's / material's own)
 }
 
 /** What one label prints. */
@@ -140,7 +141,8 @@ export function labelsToPdfHtml(items: LabelData[], o: LabelOptions): string {
   html, body { margin: 0; padding: 0; background: #fff; }
   body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sheet { width: ${SHEET_W}mm; height: ${SHEET_H}mm; display: grid; grid-template-columns: ${PART_W}mm ${PART_W}mm; grid-template-rows: ${PART_H}mm ${PART_H}mm; overflow: hidden; }
-  @media print { .sheet { break-after: page; } .sheet:last-child { break-after: auto; } }
+  /* a hair under 297 mm so print rounding never pushes a blank page after the last sheet */
+  @media print { .sheet { height: 296.6mm; grid-template-rows: 148.3mm 148.3mm; break-after: page; } .sheet:last-child { break-after: auto; } .part { height: 148.3mm; } }
   .part { width: ${PART_W}mm; height: ${PART_H}mm; display: flex; align-items: center; justify-content: center; }
   .grid { display: grid; grid-template-columns: repeat(${fit.cols}, ${o.w}mm); grid-template-rows: repeat(${fit.rows}, ${o.h}mm); column-gap: ${fit.gapX}mm; row-gap: ${fit.gapY}mm; }
   .lb { position: relative; width: ${o.w}mm; height: ${o.h}mm; padding: calc(1.4mm * var(--k)) calc(2.2mm * var(--k)); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border: 0.15mm solid #c8c8c8; }
