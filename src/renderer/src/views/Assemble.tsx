@@ -22,7 +22,7 @@ export function Assemble({ id }: { id: string }) {
   )
   const [editing, setEditing] = useState<string | null>(null)
   const [pick, setPick] = useState<number | null>(null) // chosen multiple of the exact formula
-  const [rounded, setRounded] = useState(false) // fallback: rounded to fit the asked batch
+  const [mode, setMode] = useState<'asked' | 'exact' | null>(null) // your batch size / exact steps (null = default)
   if (!formula || !version || !calc) {
     return (
       <div className="page">
@@ -69,16 +69,32 @@ export function Assemble({ id }: { id: string }) {
   const writtenN = included.length && base[0] > 0 ? included[0].row.amount / (base[0] * (drops ? 1 : step)) : 0
   const asWritten = Math.abs(n - writtenN) < 1e-6
   const exactTargets = base.map((v) => (drops ? v * n : r(v * n * step)))
-  const roundTargets = included.map((x) => (drops ? toDrops(x.batchGrams) : r(x.batchGrams)))
+  // your batch size: the exact amounts, rounded along the running scale reading so every amount is
+  // within one count and the total lands exactly on the asked batch (errors don't add up)
+  const unitG = drops ? dropG : 1
+  const roundTargets: number[] = []
+  {
+    let cum = 0
+    let prev = 0
+    for (const x of included) {
+      cum += x.batchGrams / unitG
+      const reading = drops ? Math.round(cum) : r(cum)
+      const t = drops ? reading - prev : r(reading - prev)
+      roundTargets.push(Math.max(drops ? 1 : step, t))
+      prev = reading
+    }
+  }
   const worst = included.reduce((w, x, i) => {
-    const g = drops ? roundTargets[i] * dropG : roundTargets[i]
+    const g = roundTargets[i] * unitG
     return x.batchGrams > 0 ? Math.max(w, Math.abs(g - x.batchGrams) / x.batchGrams) : w
   }, 0)
-  const useRound = rounded && worst > 0
+  // grams: your batch by default; drops: whole drops in exact proportions (unless that's far too big)
+  const useRound = (mode ?? (drops && !tooBig ? 'exact' : 'asked')) === 'asked'
   const targets = useRound ? roundTargets : exactTargets
   const planConc = targets.reduce((s, v) => s + v, 0) * (drops ? dropG : 1)
-  const planProductG = planConc * productPerConc
-  const planAlcohol = planProductG - planConc
+  // your batch: the asked product exactly (alcohol fills it up); exact steps: the set concentration exactly
+  const planProductG = useRound && productPerConc > 1 ? Math.max(planConc, calc.batch.productG) : planConc * productPerConc
+  const planAlcohol = Math.max(0, planProductG - planConc)
   const planMl = settings.productDensity > 0 ? planProductG / settings.productDensity : 0
   const sizeLabel = (ml: number, g: number) => (bottles ? `${fmt(ml, ml < 10 ? 2 : 1)} ml` : `${fmt(g, 2)} g`)
   const asked = bottles
@@ -132,7 +148,7 @@ export function Assemble({ id }: { id: string }) {
           {useRound ? (
             <div className="asm-size">
               <span className="v">{sizeLabel(planMl, planProductG)}</span>
-              <span className="hint">rounded to fit · largest change ±{fmt(worst * 100, 1)}%</span>
+              <span className="hint">your batch · {asked}</span>
             </div>
           ) : (
             <div className="asm-size">
@@ -154,20 +170,18 @@ export function Assemble({ id }: { id: string }) {
 
           {useRound ? (
             <p className="small asm-note">
-              Amounts are rounded to the {unitWord}, so the proportions are a little off.{' '}
-              <button type="button" className="linkish" onClick={() => setRounded(false)}>Back to exact</button>
+              Amounts for exactly your batch. Each is as close as {drops ? 'whole drops allow' : `your ${String(step)} g balance allows`}
+              {worst > 0.0005 ? ` (largest difference ±${fmt(worst * 100, 1)}%)` : ''} and the scale reading lands exactly on the total.{' '}
+              <button type="button" className="linkish" onClick={() => setMode('exact')}>
+                Exact proportions instead
+              </button>
             </p>
           ) : (
             <p className="small asm-note">
-              <b>Exact:</b> every amount is a whole {unitWord} in the formula&apos;s exact proportions — nothing is rounded. That is
-              why the size moves in steps; pick one with − / +.
-            </p>
-          )}
-          {!useRound && tooBig && worst > 0 && (
-            <p className="small asm-note">
-              The smallest exact batch is bigger than you asked — some amounts in the formula share no common {unitWord}.{' '}
-              <button type="button" className="linkish" onClick={() => setRounded(true)}>
-                Round to fit {asked} instead (largest change ±{fmt(worst * 100, 1)}%)
+              <b>Exact:</b> every amount is a whole {unitWord} in the formula&apos;s exact proportions, so the size moves in steps — pick one
+              with − / +.{' '}
+              <button type="button" className="linkish" onClick={() => setMode('asked')}>
+                Use my batch ({asked}) instead
               </button>
             </p>
           )}
