@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { Assembly, Formula } from '@shared/types'
+import type { Assembly, Formula, Material } from '@shared/types'
 import { currentVersion, familyById, useAccordIndex, useMaterialMap, useStore } from '@/store/store'
 import { confirmDialog, navigate, toast } from '@/store/ui'
 import { computeFormula, exactCounts, fmt, fmtSmart, roundToStep } from '@/lib/calc'
@@ -102,6 +102,30 @@ export function Assemble({ id }: { id: string }) {
       ? `${formula.batch.bottles} × ${Number(formula.batch.bottleMl.toFixed(3))} ml`
       : `${Number(formula.batch.bottleMl.toFixed(3))} ml`
     : `${Number(formula.batch.massG.toFixed(3))} g`
+
+  // A finished session as a new version: each written amount scaled by what really went in
+  // (actual ÷ planned), so the formula keeps its own scale and records the real proportions.
+  const saveAsVersion = (a: Assembly) => {
+    const src = formula.versions.find((x) => x.id === a.versionId)
+    if (!src) return
+    const ratio = new Map(a.rows.filter((x) => x.actual != null && x.target > 0).map((x) => [x.rowId, x.actual! / x.target]))
+    const nums = formula.versions.map((x) => Number(/(\d+)\s*$/.exec(x.label)?.[1] ?? 0))
+    const v = {
+      id: uid(),
+      label: `V${Math.max(formula.versions.length, ...nums) + 1}`,
+      createdAt: new Date().toISOString(),
+      comment: `As assembled on ${new Date(a.finishedAt ?? a.startedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' })} (from ${src.label})`,
+      rows: src.rows.map((r) => {
+        const k = ratio.get(r.id)
+        return { ...r, id: uid(), amount: k == null ? r.amount : Number((r.amount * k).toFixed(formula.unit === 'drops' ? 2 : 4)) }
+      })
+    }
+    updateFormula(id, (f: Formula) => ({ ...f, versions: [...f.versions, v], currentVersionId: v.id }))
+    toast(`${v.label} saved with the amounts that went in`)
+  }
+  const deleteSession = async (a: Assembly) => {
+    if (await confirmDialog('Delete this assembly?', 'The record of what went in will be removed.', 'Delete')) save((list) => list.filter((x) => x.id !== a.id))
+  }
 
   const start = () => {
     const a: Assembly = {
@@ -208,7 +232,7 @@ export function Assemble({ id }: { id: string }) {
             Start
           </button>
         </div>
-        <History history={history} labels={labels} show={show} />
+        <History history={history} labels={labels} show={show} formula={formula} materials={materials} onSaveVersion={saveAsVersion} onDelete={deleteSession} />
       </div>
     )
   }
@@ -380,31 +404,99 @@ export function Assemble({ id }: { id: string }) {
           <IconCheck size={14} /> Finish
         </button>
       </div>
-      <History history={history} labels={labels} show={show} />
+      <History history={history} labels={labels} show={show} formula={formula} materials={materials} onSaveVersion={saveAsVersion} onDelete={deleteSession} />
     </div>
   )
 }
 
-function History({ history, labels, show }: { history: Assembly[]; labels: Map<string, string>; show: (v: number | null) => string }) {
+function History({
+  history,
+  labels,
+  show,
+  formula,
+  materials,
+  onSaveVersion,
+  onDelete
+}: {
+  history: Assembly[]
+  labels: Map<string, string>
+  show: (v: number | null) => string
+  formula: Formula
+  materials: Map<string, Material>
+  onSaveVersion: (a: Assembly) => void
+  onDelete: (a: Assembly) => void
+}) {
+  const [open, setOpen] = useState<string | null>(null)
   if (!history.length) return null
   return (
-    <div className="card card-pad mt">
-      <h3 className="card-title">Assembled <small>{history.length}</small></h3>
+    <div className="card card-pad mt asm-hist">
+      <h3 className="card-title">
+        Assembled <small>{history.length} · tap one to see what went in</small>
+      </h3>
       {history.map((a) => {
         const done = a.rows.filter((x) => x.actual != null)
         const weighed = done.reduce((s, x) => s + (x.actual ?? 0), 0)
         const target = done.reduce((s, x) => s + x.target, 0)
         const worst = done.reduce((w, x) => (x.target > 0 ? Math.max(w, Math.abs((x.actual! - x.target) / x.target)) : w), 0)
-        const u = a.unit === 'drops' ? 'drops' : 'g'
-        const v = (n: number) => (a.unit === 'drops' ? fmt(n, 0) : show(n))
+        const drops = a.unit === 'drops'
+        const u = drops ? 'drops' : 'g'
+        const v = (n: number) => (drops ? fmt(n, 0) : show(n))
+        const off = done.filter((x) => x.actual !== x.target).length
+        const isOpen = open === a.id
+        const versionGone = !formula.versions.some((x) => x.id === a.versionId)
         return (
-          <div className="stat-row" key={a.id}>
-            <span className="k">
-              {new Date(a.finishedAt!).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · {labels.get(a.versionId) ?? '—'}
-            </span>
-            <span className="v">
-              {v(weighed)} / {v(target)} {u} · {done.length}/{a.rows.length} · max dev {fmtSmart(worst * 100)}%
-            </span>
+          <div key={a.id} className={`asm-hist-item${isOpen ? ' open' : ''}`}>
+            <button type="button" className="asm-hist-head" onClick={() => setOpen(isOpen ? null : a.id)}>
+              <span className="k">
+                {new Date(a.finishedAt!).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · {labels.get(a.versionId) ?? '—'}
+              </span>
+              <span className="v">
+                {v(weighed)} / {v(target)} {u} · {off ? `${off} changed · max ${fmtSmart(worst * 100)}%` : 'as planned'}
+              </span>
+            </button>
+            {isOpen && (
+              <div className="asm-hist-body">
+                {a.rows.map((x) => {
+                  const m = materials.get(x.materialId)
+                  const changed = x.actual != null && x.actual !== x.target
+                  return (
+                    <div key={x.rowId} className={`asm-hist-row${changed ? ' changed' : ''}${x.actual == null ? ' skipped' : ''}`}>
+                      <span className="nm">{m?.name ?? 'Missing material'}</span>
+                      <span className="n">
+                        {x.actual == null ? (
+                          <>not added · planned {v(x.target)}</>
+                        ) : changed ? (
+                          <>
+                            {v(x.target)} → <b>{v(x.actual)}</b> {u}
+                          </>
+                        ) : (
+                          <>
+                            {v(x.actual)} {u}
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  )
+                })}
+                <div className="asm-hist-row alc">
+                  <span className="nm">Alcohol</span>
+                  <span className="n">
+                    {a.alcoholActual == null ? `not added · planned ${show(a.alcoholG)}` : show(a.alcoholActual)} g
+                  </span>
+                </div>
+                <div className="asm-hist-actions">
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => onDelete(a)}>
+                    Delete
+                  </button>
+                  <div className="spacer" />
+                  {off > 0 && !versionGone && (
+                    <button type="button" className="btn btn-sm" onClick={() => onSaveVersion(a)} title="New version with the amounts that really went in">
+                      Save as new version
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )
       })}

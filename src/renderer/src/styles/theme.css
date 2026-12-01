@@ -1420,3 +1420,20 @@ input.impact-range::-moz-range-thumb { width: 18px; height: 18px; border-radius:
 .impact-ticks span:first-child { left: 0; transform: none; }
 .impact-ticks span:last-child { left: auto; right: 0; transform: none; }
 .impact-ticks span.on { color: var(--text); }
+
+/* Assemble history: each session opens to show what went in */
+.asm-hist-item { border-top: 1px solid var(--line-soft); }
+.asm-hist-item:first-of-type { border-top: 0; }
+.asm-hist-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; width: 100%; padding: 10px 0; background: none; border: 0; color: var(--text); cursor: pointer; text-align: left; font: inherit; }
+.asm-hist-head .k { color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.asm-hist-head .v { font-size: 12px; }
+.asm-hist-item.open .asm-hist-head .k { color: var(--text); }
+.asm-hist-body { padding: 0 0 12px; display: flex; flex-direction: column; }
+.asm-hist-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0 6px 10px; border-left: 1px solid var(--line-soft); font-size: 12px; }
+.asm-hist-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.asm-hist-row .n { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.asm-hist-row.changed .nm, .asm-hist-row.changed .n b { color: var(--text); font-weight: 500; }
+.asm-hist-row.changed .nm::before { content: '◐ '; color: var(--near); }
+.asm-hist-row.skipped { opacity: .55; }
+.asm-hist-row.alc .nm { text-transform: uppercase; letter-spacing: .12em; font-size: 10.5px; }
+.asm-hist-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
