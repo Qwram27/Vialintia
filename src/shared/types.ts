@@ -99,6 +99,8 @@ export interface AssemblyRow {
   dilution: number
   target: number // g to weigh (rounded to the balance step) or drops to count, see Assembly.unit
   actual: number | null // g actually weighed / drops actually added
+  /** Added to a finished session afterwards (not in the formula): target 0, actual = what went in. */
+  extra?: boolean
 }
 
 export interface Assembly {
@@ -113,6 +115,8 @@ export interface Assembly {
   /** Unit of row targets / actuals: grams on the balance or counted drops (alcohol is always g). */
   unit?: 'g' | 'drops'
   note?: string
+  /** Last time the finished session was adjusted (something added or corrected later). */
+  adjustedAt?: string
 }
 
 export interface Family {

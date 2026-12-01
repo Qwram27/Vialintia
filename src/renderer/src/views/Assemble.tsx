@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import type { Assembly, Formula } from '@shared/types'
+import type { Assembly, Formula, Material } from '@shared/types'
 import { currentVersion, familyById, useAccordIndex, useMaterialMap, useStore } from '@/store/store'
 import { confirmDialog, navigate, toast } from '@/store/ui'
 import { computeFormula, exactCounts, fmt, fmtSmart, roundToStep } from '@/lib/calc'
 import { uid } from '@/lib/id'
 import { concLabel } from '@/lib/archive'
 import { NumberInput } from '@/components/NumberInput'
-import { IconCheck, IconChevronLeft } from '@/components/Icons'
+import { IconCheck, IconChevronLeft, IconX } from '@/components/Icons'
 
 /** Weighing session: ingredient by ingredient, target vs. actually weighed, running scale reading. */
 export function Assemble({ id }: { id: string }) {
@@ -102,6 +102,41 @@ export function Assemble({ id }: { id: string }) {
       ? `${formula.batch.bottles} × ${Number(formula.batch.bottleMl.toFixed(3))} ml`
       : `${Number(formula.batch.bottleMl.toFixed(3))} ml`
     : `${Number(formula.batch.massG.toFixed(3))} g`
+
+  // A finished session as a new version: each written amount scaled by what really went in
+  // (actual ÷ planned), so the formula keeps its own scale and records the real proportions.
+  const saveAsVersion = (a: Assembly) => {
+    const src = formula.versions.find((x) => x.id === a.versionId)
+    if (!src) return
+    const ratio = new Map(a.rows.filter((x) => !x.extra && x.actual != null && x.target > 0).map((x) => [x.rowId, x.actual! / x.target]))
+    const round = (n: number) => Number(n.toFixed(formula.unit === 'drops' ? 2 : 4))
+    const written = new Map(src.rows.map((r) => [r.id, r.amount]))
+    const planned = a.rows.filter((x) => !x.extra && x.target > 0 && written.has(x.rowId))
+    const plannedSum = planned.reduce((s, x) => s + x.target, 0)
+    const scale = plannedSum > 0 ? planned.reduce((s, x) => s + written.get(x.rowId)!, 0) / plannedSum : 1
+    const nums = formula.versions.map((x) => Number(/(\d+)\s*$/.exec(x.label)?.[1] ?? 0))
+    const v = {
+      id: uid(),
+      label: `V${Math.max(formula.versions.length, ...nums) + 1}`,
+      createdAt: new Date().toISOString(),
+      comment: `As assembled on ${new Date(a.finishedAt ?? a.startedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' })} (from ${src.label})`,
+      rows: [
+        ...src.rows.map((r) => {
+          const k = ratio.get(r.id)
+          return { ...r, id: uid(), amount: k == null ? r.amount : round(r.amount * k) }
+        }),
+        // materials added later: brought to the formula's scale (written amounts ÷ planned)
+        ...a.rows
+          .filter((x) => x.extra && (x.actual ?? 0) > 0)
+          .map((x) => ({ id: uid(), materialId: x.materialId, amount: round(x.actual! * scale), dilution: x.dilution }))
+      ]
+    }
+    updateFormula(id, (f: Formula) => ({ ...f, versions: [...f.versions, v], currentVersionId: v.id }))
+    toast(`${v.label} saved with the amounts that went in`)
+  }
+  const deleteSession = async (a: Assembly) => {
+    if (await confirmDialog('Delete this assembly?', 'The record of what went in will be removed.', 'Delete')) save((list) => list.filter((x) => x.id !== a.id))
+  }
 
   const start = () => {
     const a: Assembly = {
@@ -208,7 +243,7 @@ export function Assemble({ id }: { id: string }) {
             Start
           </button>
         </div>
-        <History history={history} labels={labels} show={show} />
+        <History history={history} labels={labels} show={show} formula={formula} materials={materials} onSaveVersion={saveAsVersion} onDelete={deleteSession} onChange={(n) => save((list) => list.map((x) => (x.id === n.id ? n : x)))} />
       </div>
     )
   }
@@ -380,31 +415,196 @@ export function Assemble({ id }: { id: string }) {
           <IconCheck size={14} /> Finish
         </button>
       </div>
-      <History history={history} labels={labels} show={show} />
+      <History history={history} labels={labels} show={show} formula={formula} materials={materials} onSaveVersion={saveAsVersion} onDelete={deleteSession} onChange={(n) => save((list) => list.map((x) => (x.id === n.id ? n : x)))} />
     </div>
   )
 }
 
-function History({ history, labels, show }: { history: Assembly[]; labels: Map<string, string>; show: (v: number | null) => string }) {
+function History({
+  history,
+  labels,
+  show,
+  formula,
+  materials,
+  onSaveVersion,
+  onDelete,
+  onChange
+}: {
+  history: Assembly[]
+  labels: Map<string, string>
+  show: (v: number | null) => string
+  formula: Formula
+  materials: Map<string, Material>
+  onSaveVersion: (a: Assembly) => void
+  onDelete: (a: Assembly) => void
+  onChange: (a: Assembly) => void
+}) {
+  const [open, setOpen] = useState<string | null>(null)
+  const [adjusting, setAdjusting] = useState<string | null>(null)
   if (!history.length) return null
+  const pool = [...materials.values()].sort((x, y) => x.name.localeCompare(y.name))
   return (
-    <div className="card card-pad mt">
-      <h3 className="card-title">Assembled <small>{history.length}</small></h3>
+    <div className="card card-pad mt asm-hist">
+      <h3 className="card-title">
+        Assembled <small>{history.length} · tap one to look inside</small>
+      </h3>
       {history.map((a) => {
         const done = a.rows.filter((x) => x.actual != null)
         const weighed = done.reduce((s, x) => s + (x.actual ?? 0), 0)
         const target = done.reduce((s, x) => s + x.target, 0)
         const worst = done.reduce((w, x) => (x.target > 0 ? Math.max(w, Math.abs((x.actual! - x.target) / x.target)) : w), 0)
-        const u = a.unit === 'drops' ? 'drops' : 'g'
-        const v = (n: number) => (a.unit === 'drops' ? fmt(n, 0) : show(n))
+        const drops = a.unit === 'drops'
+        const u = drops ? 'drops' : 'g'
+        const v = (n: number) => (drops ? fmt(n, 0) : show(n))
+        const off = done.filter((x) => x.actual !== x.target).length
+        const isOpen = open === a.id
+        const editing = adjusting === a.id
+        const versionGone = !formula.versions.some((x) => x.id === a.versionId)
+        const touch = (next: Assembly) => onChange({ ...next, adjustedAt: new Date().toISOString() })
+        const setRow = (rowId: string, actual: number | null) =>
+          touch({ ...a, rows: a.rows.map((x) => (x.rowId === rowId ? { ...x, actual } : x)) })
+        const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
         return (
-          <div className="stat-row" key={a.id}>
-            <span className="k">
-              {new Date(a.finishedAt!).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · {labels.get(a.versionId) ?? '—'}
-            </span>
-            <span className="v">
-              {v(weighed)} / {v(target)} {u} · {done.length}/{a.rows.length} · max dev {fmtSmart(worst * 100)}%
-            </span>
+          <div key={a.id} className={`asm-hist-item${isOpen ? ' open' : ''}`}>
+            <button
+              type="button"
+              className="asm-hist-head"
+              onClick={() => {
+                setOpen(isOpen ? null : a.id)
+                setAdjusting(null)
+              }}
+            >
+              <span className="k">
+                {when(a.finishedAt!)} · {labels.get(a.versionId) ?? '—'}
+                {a.adjustedAt ? ' · adjusted' : ''}
+              </span>
+              <span className="v">
+                {v(weighed)} / {v(target)} {u} · {off ? `${off} changed${worst > 0 ? ` · max ${fmtSmart(worst * 100)}%` : ''}` : 'as planned'}
+              </span>
+            </button>
+            {isOpen && (
+              <div className="asm-hist-body">
+                {editing && (
+                  <p className="faint small asm-hist-tip">
+                    Type the total that is in the bottle now — e.g. a drop added later. Changes are saved as you go.
+                  </p>
+                )}
+                {a.rows.map((x) => {
+                  const m = materials.get(x.materialId)
+                  const changed = x.actual != null && x.actual !== x.target
+                  return (
+                    <div key={x.rowId} className={`asm-hist-row${changed ? ' changed' : ''}${x.actual == null ? ' skipped' : ''}${x.extra ? ' extra' : ''}`}>
+                      <span className="nm">{m?.name ?? 'Missing material'}</span>
+                      {editing ? (
+                        <span className="n edit">
+                          {!x.extra && <span className="faint">planned {v(x.target)}</span>}
+                          <NumberInput
+                            className="input input-sm"
+                            value={x.actual}
+                            min={0}
+                            allowEmpty
+                            placeholder="—"
+                            onCommit={(val) => setRow(x.rowId, val == null ? null : drops ? Math.round(val) : val)}
+                          />
+                          <span className="faint">{u}</span>
+                          {x.extra && (
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-icon btn-sm"
+                              aria-label="Remove"
+                              onClick={() => touch({ ...a, rows: a.rows.filter((y) => y.rowId !== x.rowId) })}
+                            >
+                              <IconX size={13} />
+                            </button>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="n">
+                          {x.extra ? (
+                            <>
+                              added later · <b>{v(x.actual ?? 0)}</b> {u}
+                            </>
+                          ) : x.actual == null ? (
+                            <>not added · planned {v(x.target)}</>
+                          ) : changed ? (
+                            <>
+                              {v(x.target)} → <b>{v(x.actual)}</b> {u}
+                            </>
+                          ) : (
+                            <>
+                              {v(x.actual)} {u}
+                            </>
+                          )}
+                        </span>
+                      )}
+                    </div>
+                  )
+                })}
+                {editing && (
+                  <select
+                    className="select input-sm asm-hist-add"
+                    value=""
+                    onChange={(e) => {
+                      const id = e.target.value
+                      if (!id) return
+                      touch({ ...a, rows: [...a.rows, { rowId: `extra-${uid()}`, materialId: id, dilution: materials.get(id)?.defaultDilution ?? 100, target: 0, actual: drops ? 1 : 0, extra: true }] })
+                    }}
+                  >
+                    <option value="">+ Add a material that went in later…</option>
+                    {pool.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <div className="asm-hist-row alc">
+                  <span className="nm">Alcohol</span>
+                  {editing ? (
+                    <span className="n edit">
+                      <span className="faint">planned {show(a.alcoholG)}</span>
+                      <NumberInput
+                        className="input input-sm"
+                        value={a.alcoholActual}
+                        min={0}
+                        allowEmpty
+                        placeholder="—"
+                        onCommit={(val) => touch({ ...a, alcoholActual: val })}
+                      />
+                      <span className="faint">g</span>
+                    </span>
+                  ) : (
+                    <span className="n">{a.alcoholActual == null ? `not added · planned ${show(a.alcoholG)}` : show(a.alcoholActual)} g</span>
+                  )}
+                </div>
+                {a.adjustedAt && !editing && <span className="faint small asm-hist-tip">Adjusted {when(a.adjustedAt)}</span>}
+                <div className="asm-hist-actions">
+                  {editing ? (
+                    <>
+                      <div className="spacer" />
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => setAdjusting(null)}>
+                        <IconCheck size={13} /> Done
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => onDelete(a)}>
+                        Delete
+                      </button>
+                      <div className="spacer" />
+                      <button type="button" className="btn btn-sm" onClick={() => setAdjusting(a.id)} title="Correct an amount or add something that went in later">
+                        Adjust
+                      </button>
+                      {off > 0 && !versionGone && (
+                        <button type="button" className="btn btn-sm" onClick={() => onSaveVersion(a)} title="New version with the amounts that really went in">
+                          Save as new version
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )
       })}
