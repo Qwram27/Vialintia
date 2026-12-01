@@ -87,10 +87,10 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
   const tb = tot('b')
   const match = ta > 0 && tb > 0 ? diff.reduce((s, d) => s + Math.min((d.a ?? 0) / ta, (d.b ?? 0) / tb), 0) * 100 : 0
 
-  // Note structure of each side, in % of the neat concentrate.
+  // Note structure of each side as you smell it: neat amounts weighted by each material's intensity.
   const share = (c: typeof calcA) => {
-    const t = c ? c.byNote.top + c.byNote.heart + c.byNote.base : 0
-    return (n: NoteLevel) => (c && t > 0 ? (c.byNote[n] / t) * 100 : 0)
+    const t = c ? c.byNoteScent.top + c.byNoteScent.heart + c.byNoteScent.base : 0
+    return (n: NoteLevel) => (c && t > 0 ? (c.byNoteScent[n] / t) * 100 : 0)
   }
   const sa = share(calcA)
   const sb = share(calcB)
@@ -181,7 +181,7 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
 
       <div className="card card-pad cmp-struct">
         <h3 className="card-title">
-          Structure <small>top → base · share of the neat concentrate</small>
+          Structure <small>top → base · share of the scent, by intensity</small>
         </h3>
         {NOTE_ORDER.map((n) => (
           <div key={n} className="cmp-struct-row">

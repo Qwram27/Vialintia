@@ -19,6 +19,8 @@ export interface Material {
   description?: string
   type: MaterialType
   accordFormulaId?: string // set when this material is an accord built from a formula
+  /** Odour intensity, 1–7 (IMPACT_LEVELS; 3 = Regular). Weights what you smell in the evolution chart / Analyze structure. */
+  impact?: number | null
   aliasIds?: string[] // ids the same material had on another device (resolved on import)
   createdAt: string
   updatedAt: string

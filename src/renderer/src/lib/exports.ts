@@ -6,7 +6,7 @@ import { familyById } from '@/store/store'
 
 const MATERIAL_COLS = [
   'name', 'cas', 'family', 'note', 'tenacityHours', 'defaultDilution', 'solvent',
-  'pricePerKg', 'supplier', 'ifraLimit', 'type', 'description'
+  'pricePerKg', 'supplier', 'ifraLimit', 'type', 'impact', 'description'
 ] as const
 
 export function materialsToCsv(materials: Material[], settings: Settings): string {
@@ -48,6 +48,7 @@ export function csvToMaterials(text: string, settings: Settings): Partial<Materi
     const type = get('type').toLowerCase()
     if (types.includes(type as MaterialType)) out.type = type as MaterialType
     if (get('description')) out.description = get('description')
+    if (num('impact') != null) out.impact = Math.min(7, Math.max(1, Math.round(num('impact')!)))
     return out
   })
 }
