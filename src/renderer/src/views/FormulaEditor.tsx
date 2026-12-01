@@ -1573,7 +1573,7 @@ function Details({ formula, update }: { formula: Formula; update: (fn: (f: Formu
             </span>
             <div className="spacer" />
             <button className="btn btn-sm" onClick={() => navigate(`/formula/${formula.id}/assemble`)}>
-              {running ? 'Continue' : 'See what went in'}
+              {running ? 'Continue' : 'Look inside'}
             </button>
           </div>
         </div>

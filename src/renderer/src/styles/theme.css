@@ -1437,3 +1437,9 @@ input.impact-range::-moz-range-thumb { width: 18px; height: 18px; border-radius:
 .asm-hist-row.skipped { opacity: .55; }
 .asm-hist-row.alc .nm { text-transform: uppercase; letter-spacing: .12em; font-size: 10.5px; }
 .asm-hist-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.asm-hist-row .n.edit { display: inline-flex; align-items: center; gap: 8px; }
+.asm-hist-row .n.edit .input { width: 84px; text-align: right; height: 34px; }
+.asm-hist-row.extra .nm::before { content: '+ '; color: var(--text); }
+.asm-hist-row.extra .n b { color: var(--text); font-weight: 500; }
+.asm-hist-add { margin: 8px 0 2px 10px; width: calc(100% - 10px); }
+.asm-hist-tip { margin: 0 0 8px; line-height: 1.5; }
