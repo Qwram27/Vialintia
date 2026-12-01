@@ -1,6 +1,6 @@
 // Starter library (seed v6) — generated from the owner's material library (Dec 2026), do not edit by hand.
 // Accords built from the owner's own formulas are left out (a fresh library has no such formulas).
-// Intensity (impact) 1 Faint · 2 Weak · 3 Regular · 4 Strong · 5 Very strong · 6 Powerful · 7 Extreme:
+// Intensity (impact) 1 Faint · 2 Weak · 3 Regular · 4 Strong · 5 Very strong · 6 Intense · 7 Extreme:
 // how strongly the material smells per gram, neat — a perfumer's estimate, adjust per material.
 import type { MaterialType, NoteLevel } from '@shared/types'
 

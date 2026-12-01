@@ -384,9 +384,9 @@ export const IMPACT_LEVELS: { name: string; factor: number }[] = [
   { name: 'Weak', factor: 0.5 },
   { name: 'Regular', factor: 1 },
   { name: 'Strong', factor: 2.5 },
-  { name: 'Very strong', factor: 6 },
-  { name: 'Powerful', factor: 15 },
-  { name: 'Extreme', factor: 40 }
+  { name: 'Very strong', factor: 5 },
+  { name: 'Intense', factor: 10 },
+  { name: 'Extreme', factor: 25 }
 ]
 export const DEFAULT_IMPACT = 3
 export function impactLevel(m: Pick<Material, 'impact'> | undefined | null): number {

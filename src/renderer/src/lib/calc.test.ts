@@ -220,7 +220,7 @@ describe('helpers', () => {
     const rows = [{ id: '1', materialId: 'a', amount: 1, dilution: 100 }, { id: '2', materialId: 'b', amount: 1, dilution: 10 }]
     const c = computeFormula(formula(), rows, materials, settings)
     expect(c.byNote.heart).toBeCloseTo(c.byNote.base * 10) // real amounts: 1 g vs 0.1 g
-    expect(c.byNoteScent.base).toBeCloseTo(c.byNoteScent.heart * 4) // ×40 vs ×1 on 0.1 g vs 1 g
+    expect(c.byNoteScent.base).toBeCloseTo(c.byNoteScent.heart * 2.5) // ×25 vs ×1 on 0.1 g vs 1 g
     const p = evolution(c.rows, 10).points[0]
     expect(p.base).toBeGreaterThan(p.heart)
   })
