@@ -52,6 +52,8 @@ export interface FormulaCalc {
   cost: number
   costPerKg: number // cost per kg of concentrate as weighed
   byNote: Record<NoteLevel, number> // neat grams
+  /** Neat grams × each material's intensity — the note structure as you smell it. */
+  byNoteScent: Record<NoteLevel, number>
   byFamily: { familyId: string; grams: number }[]
   materialCount: number
   batch: BatchCalc
@@ -340,10 +342,12 @@ export function computeFormula(
   })
 
   const byNote: Record<NoteLevel, number> = { top: 0, heart: 0, base: 0 }
+  const byNoteScent: Record<NoteLevel, number> = { top: 0, heart: 0, base: 0 }
   const fam = new Map<string, number>()
   for (const r of calcRows) {
     if (!r.material) continue
     byNote[r.material.note] += r.neatGrams
+    byNoteScent[r.material.note] += r.neatGrams * impactFactor(r.material)
     fam.set(r.material.family, (fam.get(r.material.family) ?? 0) + r.neatGrams)
   }
   const byFamily = [...fam.entries()]
@@ -359,6 +363,7 @@ export function computeFormula(
     cost,
     costPerKg,
     byNote,
+    byNoteScent,
     byFamily,
     materialCount: new Set(rows.filter((r) => materials.has(r.materialId)).map((r) => r.materialId)).size,
     batch,
@@ -367,6 +372,29 @@ export function computeFormula(
     actualConcentration: totalGrams > 0 && neatGrams > 0 ? Math.min(conc, share * 100) : conc
   }
 }
+
+// ---------------------------------------------------------------- intensity
+/**
+ * How strongly a material smells per gram, as a slider on each material: 1 Faint, 2 Weak, 3 Regular …
+ * 7 Extreme. The factor weights what you smell (evolution chart, Analyze structure) — the
+ * formula maths (amounts, %, IFRA, batch) always stay on real amounts.
+ */
+export const IMPACT_LEVELS: { name: string; factor: number }[] = [
+  { name: 'Faint', factor: 0.25 },
+  { name: 'Weak', factor: 0.5 },
+  { name: 'Regular', factor: 1 },
+  { name: 'Strong', factor: 2.5 },
+  { name: 'Very strong', factor: 5 },
+  { name: 'Intense', factor: 10 },
+  { name: 'Extreme', factor: 25 }
+]
+export const DEFAULT_IMPACT = 3
+export function impactLevel(m: Pick<Material, 'impact'> | undefined | null): number {
+  const v = m?.impact
+  return v == null || !Number.isFinite(v) ? DEFAULT_IMPACT : Math.min(IMPACT_LEVELS.length, Math.max(1, Math.round(v)))
+}
+export const impactFactor = (m: Pick<Material, 'impact'> | undefined | null) => IMPACT_LEVELS[impactLevel(m) - 1].factor
+export const impactName = (m: Pick<Material, 'impact'> | undefined | null) => IMPACT_LEVELS[impactLevel(m) - 1].name
 
 /** Estimated evaporation profile: remaining neat mass per note over time (log time). */
 /**
@@ -406,7 +434,7 @@ export function evolution(
     .filter((r) => r.material && r.neatGrams > 0)
     .map((r) => ({
       note: r.material!.note,
-      w: r.neatGrams,
+      w: r.neatGrams * impactFactor(r.material),
       T: Math.max(0.1, r.material!.tenacityHours || DEFAULT_TENACITY[r.material!.note])
     }))
   const output = (t: number) => {

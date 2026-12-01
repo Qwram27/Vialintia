@@ -3,7 +3,7 @@ import type { Material, MaterialType, NoteLevel } from '@shared/types'
 import { NOTE_LABELS, NOTE_ORDER } from '@shared/defaults'
 import { familyById, useAccordIndex, useStore } from '@/store/store'
 import { confirmDialog, navigate, openContextMenu, toast } from '@/store/ui'
-import { fmt, fmtSmart, fmtTrim, inkOn } from '@/lib/calc'
+import { IMPACT_LEVELS, fmt, fmtSmart, fmtTrim, impactLevel, inkOn } from '@/lib/calc'
 import { csvToMaterials, materialsToCsv } from '@/lib/exports'
 import { NumberInput } from '@/components/NumberInput'
 import { Seg } from '@/components/Seg'
@@ -401,6 +401,7 @@ function MaterialDrawer({ material, usage, onClose }: { material: Material; usag
             <Seg block value={material.note} onChange={(n) => set({ note: n })} options={NOTE_ORDER.map((n) => ({ value: n, label: NOTE_LABELS[n] }))} />
           </div>
         </div>
+        <ImpactSlider value={impactLevel(material)} onChange={(v) => set({ impact: v })} />
         <div className="grid-2">
           <div className="field">
             <label>Tenacity on blotter</label>
@@ -525,6 +526,39 @@ function AccordInfoBox({ material }: { material: Material }) {
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+/** Odour intensity of a material: a 7-step slider, Regular in the middle-left (most materials). */
+function ImpactSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const [v, setV] = useState(value)
+  useEffect(() => setV(value), [value])
+  const lvl = IMPACT_LEVELS[v - 1]
+  return (
+    <div className="field impact">
+      <label title="How strongly the material smells per gram, neat. Weights what you smell in the evolution chart and the Analyze structure; amounts, % and IFRA are not affected.">
+        Intensity <span className="impact-v">{lvl.name} · ×{String(lvl.factor)}</span>
+      </label>
+      <input
+        type="range"
+        className="impact-range"
+        min={1}
+        max={IMPACT_LEVELS.length}
+        step={1}
+        value={v}
+        onChange={(e) => setV(Number(e.target.value))}
+        onPointerUp={() => v !== value && onChange(v)}
+        onKeyUp={() => v !== value && onChange(v)}
+        onBlur={() => v !== value && onChange(v)}
+      />
+      <div className="impact-ticks" aria-hidden="true">
+        {IMPACT_LEVELS.map((l, i) => (
+          <span key={l.name} className={i + 1 === v ? 'on' : ''} style={{ ['--i' as string]: i }}>
+            {i === 0 || i === 2 || i === IMPACT_LEVELS.length - 1 ? l.name : '·'}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }

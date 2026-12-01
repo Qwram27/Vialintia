@@ -41,16 +41,40 @@ export function App() {
     root.setProperty('--note-base', noteColors.base)
   }, [noteColors])
 
-  // Reset scroll on navigation.
+  // Each section remembers where you were (e.g. an open formula) and its scroll position:
+  // switching sections brings you back there, tapping the active section again goes to its start.
+  const lastPath = useRef<Record<string, string>>({})
+  const lastScroll = useRef<Record<string, number>>({})
+  const restoreScroll = useRef<number | null>(null)
+  const section = route.name === 'formula' || route.name === 'assemble' ? 'dashboard' : route.name
   useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0 })
+    lastPath.current[section] = location.hash.replace(/^#/, '') || '/'
+  })
+  const go = (key: string, root: string) => {
+    if (key === section) return navigate(root)
+    lastScroll.current[section] = mainRef.current?.scrollTop ?? 0
+    let to = lastPath.current[key] ?? root
+    const m = /^\/formula\/([^/]+)/.exec(to)
+    if (m && !useStore.getState().formulas.some((f) => f.id === m[1])) to = root // formula deleted meanwhile
+    restoreScroll.current = to === (lastPath.current[key] ?? root) ? (lastScroll.current[key] ?? 0) : 0
+    navigate(to)
+  }
+
+  // Reset scroll on navigation (or restore it when coming back to a section).
+  useEffect(() => {
+    const y = restoreScroll.current ?? 0
+    restoreScroll.current = null
+    const el = mainRef.current
+    if (!el) return
+    el.scrollTo({ top: y })
+    if (y > 0) requestAnimationFrame(() => el.scrollTo({ top: y })) // after the page has its height
   }, [route.name, route.name === 'formula' || route.name === 'assemble' ? route.id : ''])
 
   const recent = useMemo(() => [...formulas].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 6), [formulas])
 
   if (!ready) return <div style={{ height: '100%', background: '#000' }} />
 
-  const active = route.name === 'formula' || route.name === 'assemble' ? 'dashboard' : route.name
+  const active = section
 
   return (
     <div className="app">
@@ -66,7 +90,7 @@ export function App() {
           </div>
           <nav className="nav">
             {NAV.map((n) => (
-              <button key={n.key} className={`nav-item${active === n.key ? ' active' : ''}`} onClick={() => navigate(n.path)}>
+              <button key={n.key} className={`nav-item${active === n.key ? ' active' : ''}`} onClick={() => go(n.key, n.path)}>
                 <n.Icon size={17} className="nav-icon" />
                 {n.label}
               </button>
@@ -117,7 +141,7 @@ export function App() {
               key={n.key}
               className={`tab-item${active === n.key ? ' active' : ''}`}
               aria-current={active === n.key ? 'page' : undefined}
-              onClick={() => navigate(n.path)}
+              onClick={() => go(n.key, n.path)}
             >
               <n.Icon size={20} />
               <span className="lbl">{n.label}</span>
