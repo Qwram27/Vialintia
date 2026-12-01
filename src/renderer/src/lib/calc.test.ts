@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '@shared/defaults'
 import type { Formula, Material } from '@shared/types'
 import { exactCounts, sharedDecimals, buildAccordIndex, computeFormula, diffVersions, evoAxis, evoAxisInv, evolution, ifraStatus, moveRow, parseNum, reduceAccordRow, removeRow, roundToStep, sectionBlocks, stepRow, rowIfraEntry, scaleRows } from './calc'
-import { SEED_VERSION, seedMaterials, upgradeSeedLibrary } from '@/data/seedMaterials'
+import { SEED_VERSION, legacySeedMaterials, seedMaterials, upgradeSeedLibrary } from '@/data/seedMaterials'
 
 const now = new Date().toISOString()
 const mat = (id: string, extra: Partial<Material> = {}): Material => ({
@@ -210,6 +210,20 @@ describe('helpers', () => {
     expect(evoAxis(48)).toBeCloseTo(0.85)
     expect(evoAxisInv(evoAxis(100))).toBeCloseTo(100)
   })
+
+  it('intensity weights what you smell, not the amounts', () => {
+    // two heart materials, same amount: the Extreme one dominates the scent, the maths stay equal
+    const materials = new Map([
+      ['a', mat('a', { tenacityHours: 50, note: 'heart', impact: 3 })],
+      ['b', mat('b', { tenacityHours: 50, note: 'base', impact: 7 })]
+    ])
+    const rows = [{ id: '1', materialId: 'a', amount: 1, dilution: 100 }, { id: '2', materialId: 'b', amount: 1, dilution: 10 }]
+    const c = computeFormula(formula(), rows, materials, settings)
+    expect(c.byNote.heart).toBeCloseTo(c.byNote.base * 10) // real amounts: 1 g vs 0.1 g
+    expect(c.byNoteScent.base).toBeCloseTo(c.byNoteScent.heart * 4) // ×40 vs ×1 on 0.1 g vs 1 g
+    const p = evolution(c.rows, 10).points[0]
+    expect(p.base).toBeGreaterThan(p.heart)
+  })
 })
 
 describe('dilutions in the concentrate and in accords', () => {
@@ -261,12 +275,33 @@ describe('archive codes', async () => {
 // ---------------------------------------------------------------- starter library
 
 describe('starter library', () => {
-  const seeds = seedMaterials()
+  const library = seedMaterials()
+  const seeds = legacySeedMaterials() // the v1–v5 list the upgrade path starts from
+
+  it('ships the v6 library with an intensity on every material', () => {
+    expect(library.length).toBe(168)
+    expect(library.every((m) => m.impact != null && m.impact >= 1 && m.impact <= 7)).toBe(true)
+    expect(library.some((m) => m.accordFormulaId)).toBe(false)
+    expect(library.find((m) => m.name === 'beta-Damascone')!.impact).toBe(7)
+    expect(library.find((m) => m.name === 'Hedione')!.impact).toBe(2)
+  })
+
+  it('fills intensities into a v5 library (by name, else CAS) without touching set ones', () => {
+    const lib: Material[] = [
+      { ...library.find((m) => m.name === 'Indole')!, id: 'i', impact: undefined },
+      { ...library.find((m) => m.name === 'Calone')!, id: 'c', impact: 1 }, // user value
+      { ...library.find((m) => m.name === 'Citral')!, id: 'x', name: 'Citral 95%', impact: null }, // CAS match
+      { ...library[0], id: 'own', name: 'My base', cas: undefined, impact: undefined }
+    ]
+    const out = upgradeSeedLibrary(lib, 5)
+    expect(out.map((m) => m.impact)).toEqual([6, 1, 5, undefined])
+    expect(upgradeSeedLibrary(out, SEED_VERSION)).toBe(out)
+  })
 
   it('has unique names and well-formed CAS numbers with valid check digits', () => {
-    const names = seeds.map((m) => m.name.toLowerCase())
+    const names = library.map((m) => m.name.toLowerCase())
     expect(new Set(names).size).toBe(names.length)
-    for (const m of seeds) {
+    for (const m of [...library, ...seeds]) {
       if (!m.cas) continue
       const match = /^(\d{2,7})-(\d{2})-(\d)$/.exec(m.cas)
       expect(match, `${m.name}: ${m.cas}`).not.toBeNull()
@@ -287,6 +322,7 @@ describe('starter library', () => {
     hedione.tenacityHours = 999 // user value
     const out = upgradeSeedLibrary(v1, 1)
     expect(out.length).toBe(seeds.length)
+    expect(out.find((m) => m.name === 'Indole')!.impact).toBe(6) // v6 intensity filled in
     expect(out.find((m) => m.name === 'Galbanum oil')!.cas).toBe('8023-91-4')
     expect(out.find((m) => m.name === 'Galbanum oil')!.tenacityHours).toBe(72) // v1 estimate cleared, then TGSC value filled (v4)
     expect(out.find((m) => m.name === 'Clary sage oil')!.cas).toBe('user-edited')
@@ -310,7 +346,8 @@ describe('starter library', () => {
     const out = upgradeSeedLibrary(v4, 4)
     expect(out.length).toBe(seeds.length)
     expect(out.find((m) => m.name === 'l-Carvone')!.ifraLimit).toBe(0.59)
-    expect(upgradeSeedLibrary(out, 5)).toBe(out)
+    expect(upgradeSeedLibrary(out, 5).length).toBe(out.length) // nothing added twice
+    expect(upgradeSeedLibrary(out, SEED_VERSION)).toBe(out)
   })
 
   it('moves starter materials from DPG to ethanol (v3) but leaves user materials alone', () => {

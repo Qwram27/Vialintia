@@ -1,6 +1,7 @@
 import type { Material, MaterialType, NoteLevel } from '@shared/types'
 import { uid } from '@/lib/id'
 import { SEED_REF } from './seedReference'
+import { LIBRARY, type LibrarySeed } from './seedLibrary'
 
 // Starter library. CAS numbers were cross-checked against supplier / database listings
 // (Nov 2026). Natural materials often carry more than one CAS (EU vs TSCA, oil vs absolute) —
@@ -10,7 +11,10 @@ import { SEED_REF } from './seedReference'
 type Seed = [name: string, cas: string, family: string, note: NoteLevel, dilution: number, type: MaterialType, description: string]
 
 /** Bump when seeds are added so existing libraries receive the new materials once. */
-export const SEED_VERSION = 5
+export const SEED_VERSION = 6
+// v6: the starter library is the owner's own library (seedLibrary.ts) with an intensity per
+// material; older libraries only get the intensities filled in. SEEDS below = the v1–v5 starter
+// list, still used to upgrade libraries from those versions.
 /** Where each later batch of starter materials begins in SEEDS: [seed version, first index]. */
 const ADDED_AT: [version: number, from: number][] = [
   [2, 78],
@@ -217,9 +221,48 @@ function toMaterial([name, cas, family, note, defaultDilution, type, description
   }
 }
 
+function fromLibrary([name, cas, family, note, t, dil, solvent, ifra, type, supplier, impact, description]: LibrarySeed, now: string): Material {
+  return {
+    id: uid(),
+    name,
+    cas: cas || undefined,
+    family,
+    note,
+    tenacityHours: t,
+    defaultDilution: dil,
+    solvent: solvent || (dil < 100 ? 'EtOH' : undefined),
+    pricePerKg: null,
+    supplier,
+    ifraLimit: ifra,
+    description,
+    type,
+    impact,
+    createdAt: now,
+    updatedAt: now
+  }
+}
+
 export function seedMaterials(): Material[] {
   const now = new Date().toISOString()
+  return LIBRARY.map((s) => fromLibrary(s, now))
+}
+
+/** The v1–v5 starter list (tests of the upgrade path). */
+export function legacySeedMaterials(): Material[] {
+  const now = new Date().toISOString()
   return SEEDS.map((s) => toMaterial(s, now))
+}
+
+/** Starter intensity for a material: by name, else by CAS when the library has one answer for it. */
+function libraryImpact(): (m: Material) => number | undefined {
+  const byName = new Map(LIBRARY.map((x) => [x[0].trim().toLowerCase(), x[10]]))
+  const byCas = new Map<string, number | null>()
+  for (const x of LIBRARY) {
+    if (!x[1]) continue
+    const prev = byCas.get(x[1])
+    byCas.set(x[1], prev === undefined || prev === x[10] ? x[10] : null) // null = ambiguous
+  }
+  return (m) => byName.get(m.name.trim().toLowerCase()) ?? (m.cas ? byCas.get(m.cas.trim()) ?? undefined : undefined)
 }
 
 // Values shipped by seed v1 — corrected in v2 only where the user never changed them.
@@ -267,5 +310,13 @@ export function upgradeSeedLibrary(materials: Material[], fromVersion: number): 
     for (const [ver, from] of ADDED_AT) if (i >= from) batch = ver
     return batch > fromVersion && !have.has(seed[0].toLowerCase())
   }).map((x) => toMaterial(x, now))
-  return [...refFixed, ...added]
+  const upgraded = [...refFixed, ...added]
+  // v6: fill the starter intensity into materials that have none yet
+  if (fromVersion >= 6) return upgraded
+  const impactOf = libraryImpact()
+  return upgraded.map((m) => {
+    if (m.impact != null) return m
+    const v = impactOf(m)
+    return v == null ? m : { ...m, impact: v, updatedAt: now }
+  })
 }
