@@ -1152,6 +1152,22 @@ function Inspector({
   settings: Settings
 }) {
   const [tab, setTab] = useState<'setup' | 'ifra' | 'analysis'>('setup')
+  // Analysis: share by weight, or as you smell it (each material's intensity) — scent by default
+  const [by, setByState] = useState<'amount' | 'scent'>(() => {
+    try {
+      return localStorage.getItem('vialintia.analysisBy') === 'amount' ? 'amount' : 'scent'
+    } catch {
+      return 'scent'
+    }
+  })
+  const setBy = (v: 'amount' | 'scent') => {
+    setByState(v)
+    try {
+      localStorage.setItem('vialintia.analysisBy', v)
+    } catch {
+      /* private mode */
+    }
+  }
   const b = calc.batch
   const ifra = calc.ifra
   const over = ifra.entries.filter((e) => e.status === 'over').length
@@ -1365,12 +1381,28 @@ function Inspector({
   const analysisPanel = (
     <>
             <section className="insp-sec">
+              <Seg
+                block
+                value={by}
+                onChange={setBy}
+                options={[
+                  { value: 'scent', label: 'Scent' },
+                  { value: 'amount', label: 'Amount' }
+                ]}
+              />
+              <div className="faint small" style={{ marginTop: 8 }}>
+                {by === 'scent'
+                  ? 'As you smell it: √(amount × intensity) per material — set the intensity on each material.'
+                  : 'By weight of the neat concentrate.'}
+              </div>
+            </section>
+            <section className="insp-sec">
               <h3 className="card-title">Structure</h3>
-              <StructureChart byNote={calc.byNote} settings={settings} />
+              <StructureChart byNote={by === 'scent' ? calc.byNoteScent : calc.byNote} settings={settings} />
             </section>
             <section className="insp-sec">
               <h3 className="card-title">Families</h3>
-              <FamilyDonut byFamily={calc.byFamily} settings={settings} />
+              <FamilyDonut byFamily={by === 'scent' ? calc.byFamilyScent : calc.byFamily} settings={settings} />
             </section>
             <section className="insp-sec">
               <h3 className="card-title">Evolution</h3>
