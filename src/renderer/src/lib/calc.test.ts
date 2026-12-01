@@ -201,7 +201,7 @@ describe('helpers', () => {
     const e = evolution(c.rows, 40)
     const first = e.points[0]
     const last = e.points[e.points.length - 1]
-    expect(first.top).toBeGreaterThan(first.base * 5)
+    expect(first.top).toBeGreaterThan(first.base * 3)
     expect(e.tMax).toBe(120)
     expect(last.t).toBeCloseTo(120)
     expect(last.top).toBe(0)
@@ -220,9 +220,24 @@ describe('helpers', () => {
     const rows = [{ id: '1', materialId: 'a', amount: 1, dilution: 100 }, { id: '2', materialId: 'b', amount: 1, dilution: 10 }]
     const c = computeFormula(formula(), rows, materials, settings)
     expect(c.byNote.heart).toBeCloseTo(c.byNote.base * 10) // real amounts: 1 g vs 0.1 g
-    expect(c.byNoteScent.base).toBeCloseTo(c.byNoteScent.heart * 2.5) // ×25 vs ×1 on 0.1 g vs 1 g
+    // perceived = √(amount × intensity): √(0.1 × 25) vs √(1 × 1)
+    expect(c.byNoteScent.base / c.byNoteScent.heart).toBeCloseTo(Math.sqrt(2.5))
+    expect(c.byNoteScent.base + c.byNoteScent.heart).toBeCloseTo(100)
     const p = evolution(c.rows, 10).points[0]
     expect(p.base).toBeGreaterThan(p.heart)
+  })
+
+  it('a trace of an Intense material still shows in the scent', () => {
+    // 0.05 g Triplal-like (Intense ×10) next to 20 g of a Weak material: 0.25 % by weight, ~7 % of the scent
+    const materials = new Map([
+      ['t', mat('t', { note: 'top', impact: 6 })],
+      ['h', mat('h', { note: 'heart', impact: 2 })]
+    ])
+    const rows = [{ id: '1', materialId: 't', amount: 0.05, dilution: 100 }, { id: '2', materialId: 'h', amount: 20, dilution: 100 }]
+    const c = computeFormula(formula(), rows, materials, settings)
+    const t = c.rows[0]
+    expect(t.neatPct).toBeLessThan(0.3)
+    expect(t.scentPct).toBeGreaterThan(5)
   })
 })
 

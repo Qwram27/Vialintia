@@ -543,6 +543,7 @@ function ImpactSlider({ value, onChange }: { value: number; onChange: (v: number
       <input
         type="range"
         className="impact-range"
+        style={{ ['--p' as string]: `${((v - 1) / (IMPACT_LEVELS.length - 1)) * 100}%` }}
         min={1}
         max={IMPACT_LEVELS.length}
         step={1}
