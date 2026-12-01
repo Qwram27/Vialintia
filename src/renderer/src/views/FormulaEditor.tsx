@@ -1365,12 +1365,14 @@ function Inspector({
   const analysisPanel = (
     <>
             <section className="insp-sec">
-              <h3 className="card-title">Structure</h3>
-              <StructureChart byNote={calc.byNote} settings={settings} />
+              <h3 className="card-title">
+                Structure <small>as you feel it · by intensity</small>
+              </h3>
+              <StructureChart byNote={calc.byNoteScent} settings={settings} />
             </section>
             <section className="insp-sec">
               <h3 className="card-title">Families</h3>
-              <FamilyDonut byFamily={calc.byFamily} settings={settings} />
+              <FamilyDonut byFamily={calc.byFamilyScent} settings={settings} />
             </section>
             <section className="insp-sec">
               <h3 className="card-title">Evolution</h3>

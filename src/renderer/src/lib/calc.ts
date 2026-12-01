@@ -9,6 +9,8 @@ export interface RowCalc {
   weighedPct: number // % of concentrate as weighed
   neatGrams: number
   neatPct: number // % of neat material in concentrate
+  /** Share of what you smell, %: √(neat amount × intensity) of this row over all rows (Stevens' power law). */
+  scentPct: number
   productPct: number // % of neat material in finished product
   cost: number // cost of the neat material in this row
   batchGrams: number // weighed grams scaled to the batch
@@ -52,9 +54,11 @@ export interface FormulaCalc {
   cost: number
   costPerKg: number // cost per kg of concentrate as weighed
   byNote: Record<NoteLevel, number> // neat grams
-  /** Neat grams × each material's intensity — the note structure as you smell it. */
+  /** Scent shares (RowCalc.scentPct) summed per note — the note structure as you smell it. */
   byNoteScent: Record<NoteLevel, number>
   byFamily: { familyId: string; grams: number }[]
+  /** Families as you smell them: scentPct summed per family (in `grams` for the donut). */
+  byFamilyScent: { familyId: string; grams: number }[]
   materialCount: number
   batch: BatchCalc
   ifra: IfraResult
@@ -329,13 +333,18 @@ export function computeFormula(
   const share = totalGrams > 0 && neatGrams > 0 ? neatGrams / totalGrams : 1
   const batch = computeBatch(formula, totalGrams, costPerKg, settings, share)
 
-  const calcRows: RowCalc[] = base.map((r) => {
+  // Perceived strength grows with the square root of (amount × intensity): a trace of a powerful
+  // material is far more present than its share by weight, a lot of a weak one far less.
+  const perceived = base.map((r) => (r.material ? Math.sqrt(r.neatGrams * impactFactor(r.material)) : 0))
+  const perceivedSum = perceived.reduce((s, v) => s + v, 0)
+  const calcRows: RowCalc[] = base.map((r, i) => {
     const weighedPct = totalGrams > 0 ? (r.grams / totalGrams) * 100 : 0
     const neatPct = totalGrams > 0 ? (r.neatGrams / totalGrams) * 100 : 0
     return {
       ...r,
       weighedPct,
       neatPct,
+      scentPct: perceivedSum > 0 ? (perceived[i] / perceivedSum) * 100 : 0,
       productPct: (neatPct * conc) / 100 / share,
       batchGrams: r.grams * batch.scale
     }
@@ -344,11 +353,13 @@ export function computeFormula(
   const byNote: Record<NoteLevel, number> = { top: 0, heart: 0, base: 0 }
   const byNoteScent: Record<NoteLevel, number> = { top: 0, heart: 0, base: 0 }
   const fam = new Map<string, number>()
+  const famScent = new Map<string, number>()
   for (const r of calcRows) {
     if (!r.material) continue
     byNote[r.material.note] += r.neatGrams
-    byNoteScent[r.material.note] += r.neatGrams * impactFactor(r.material)
+    byNoteScent[r.material.note] += r.scentPct
     fam.set(r.material.family, (fam.get(r.material.family) ?? 0) + r.neatGrams)
+    famScent.set(r.material.family, (famScent.get(r.material.family) ?? 0) + r.scentPct)
   }
   const byFamily = [...fam.entries()]
     .map(([familyId, grams]) => ({ familyId, grams }))
@@ -365,6 +376,10 @@ export function computeFormula(
     byNote,
     byNoteScent,
     byFamily,
+    byFamilyScent: [...famScent.entries()]
+      .map(([familyId, grams]) => ({ familyId, grams }))
+      .filter((f) => f.grams > 0)
+      .sort((a, b) => b.grams - a.grams),
     materialCount: new Set(rows.filter((r) => materials.has(r.materialId)).map((r) => r.materialId)).size,
     batch,
     ifra: computeIfra(calcRows, conc, settings, accords, share),
@@ -437,16 +452,20 @@ export function evolution(
       w: r.neatGrams * impactFactor(r.material),
       T: Math.max(0.1, r.material!.tenacityHours || DEFAULT_TENACITY[r.material!.note])
     }))
+  // f = output in the air (overall strength); p = perceived share of each note, √ per material
   const output = (t: number) => {
     const f = { top: 0, heart: 0, base: 0, all: 0 }
+    const p = { top: 0, heart: 0, base: 0, all: 0 }
     for (const it of items) {
       if (t >= it.T) continue
       const left = 1 - Math.log(1 + t) / Math.log(1 + it.T)
       const v = (it.w * left) / it.T
-      f[it.note] += v
       f.all += v
+      const q = Math.sqrt(v)
+      p[it.note] += q
+      p.all += q
     }
-    return f
+    return { all: f.all, p }
   }
   const f0 = output(0).all
   const points = []
@@ -454,7 +473,7 @@ export function evolution(
     const t = evoAxisInv(i / samples)
     const f = output(t)
     const strength = f0 > 0 && f.all > 0 ? Math.sqrt(f.all / f0) : 0
-    const share = (n: NoteLevel) => (f.all > 0 ? (f[n] / f.all) * strength : 0)
+    const share = (n: NoteLevel) => (f.p.all > 0 ? (f.p[n] / f.p.all) * strength : 0)
     points.push({ t, top: share('top'), heart: share('heart'), base: share('base') })
   }
   return { tMax: EVO_END_H, points }
