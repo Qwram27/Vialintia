@@ -1558,8 +1558,26 @@ function Details({ formula, update }: { formula: Formula; update: (fn: (f: Formu
     ? Math.floor((Date.now() - new Date(formula.macerationStart).getTime()) / 86400000)
     : null
 
+  const assembled = (formula.assemblies ?? []).filter((a) => a.finishedAt)
+  const running = (formula.assemblies ?? []).some((a) => !a.finishedAt)
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
+      {(assembled.length > 0 || running) && (
+        <div className="field">
+          <label>Assembled</label>
+          <div className="row" style={{ gap: 10 }}>
+            <span className="small">
+              {assembled.length ? `${assembled.length}× · last ${shortDate(assembled[assembled.length - 1].finishedAt!)}` : ''}
+              {running ? `${assembled.length ? ' · ' : ''}one in progress` : ''}
+            </span>
+            <div className="spacer" />
+            <button className="btn btn-sm" onClick={() => navigate(`/formula/${formula.id}/assemble`)}>
+              {running ? 'Continue' : 'Look inside'}
+            </button>
+          </div>
+        </div>
+      )}
       <div className="field">
         <label>Description / brief</label>
         <textarea
@@ -1670,7 +1688,7 @@ function FolderField({ formula, update }: { formula: Formula; update: (fn: (f: F
           <option key={f} value={f} />
         ))}
       </datalist>
-      <span className="hint">Groups formulas on the Formulas page; the folder travels with the formula when you export it. Accords get their own folder automatically.</span>
+      <span className="hint">Groups formulas on the Formulas page; the folder travels with the formula when you export it.</span>
     </div>
   )
 }
