@@ -494,11 +494,10 @@ export interface DiffRow {
  * the two columns show, nothing rescaled. Differences below 0.01 pts, or below 1 %
  * of the material's own share, count as unchanged (rounding noise).
  */
-/** X vs Y per material: share by weight of the neat concentrate (`amount`) or share of the scent (`scent`). */
-export function diffVersions(a: RowCalc[], b: RowCalc[], by: 'amount' | 'scent' = 'amount'): DiffRow[] {
+export function diffVersions(a: RowCalc[], b: RowCalc[]): DiffRow[] {
   const sum = (rows: RowCalc[]) => {
     const m = new Map<string, number>()
-    for (const r of rows) m.set(r.row.materialId, (m.get(r.row.materialId) ?? 0) + (by === 'scent' ? r.scentPct : r.neatPct))
+    for (const r of rows) m.set(r.row.materialId, (m.get(r.row.materialId) ?? 0) + r.neatPct)
     return m
   }
   const ma = sum(a)

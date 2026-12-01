@@ -34,22 +34,6 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
   const materials = useMaterialMap()
   const accords = useAccordIndex()
   const [show, setShow] = useState<'all' | 'changes'>('all')
-  // Materials list: share by weight of the concentrate, or share of what you smell (intensity)
-  const [by, setByState] = useState<'amount' | 'scent'>(() => {
-    try {
-      return localStorage.getItem('vialintia.analyzeBy') === 'scent' ? 'scent' : 'amount'
-    } catch {
-      return 'amount'
-    }
-  })
-  const setBy = (v: 'amount' | 'scent') => {
-    setByState(v)
-    try {
-      localStorage.setItem('vialintia.analyzeBy', v)
-    } catch {
-      /* private mode */
-    }
-  }
   const mobile = useIsMobile()
 
   // Sensible defaults: last two versions of the given (or most recent) formula.
@@ -72,7 +56,7 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
 
   const calcA = selA ? computeFormula(selA.f, selA.v.rows, materials, settings, accords) : null
   const calcB = selB ? computeFormula(selB.f, selB.v.rows, materials, settings, accords) : null
-  const diff = calcA && calcB ? diffVersions(calcA.rows, calcB.rows, by) : []
+  const diff = calcA && calcB ? diffVersions(calcA.rows, calcB.rows) : []
 
   const go = (na?: string, nb?: string) => {
     const params = new URLSearchParams()
@@ -103,10 +87,10 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
   const tb = tot('b')
   const match = ta > 0 && tb > 0 ? diff.reduce((s, d) => s + Math.min((d.a ?? 0) / ta, (d.b ?? 0) / tb), 0) * 100 : 0
 
-  // Note structure of each side as you smell it: neat amounts weighted by each material's intensity.
+  // Note structure of each side, in % of the neat concentrate (amounts — Analyze is for formulating).
   const share = (c: typeof calcA) => {
-    const t = c ? c.byNoteScent.top + c.byNoteScent.heart + c.byNoteScent.base : 0
-    return (n: NoteLevel) => (c && t > 0 ? (c.byNoteScent[n] / t) * 100 : 0)
+    const t = c ? c.byNote.top + c.byNote.heart + c.byNote.base : 0
+    return (n: NoteLevel) => (c && t > 0 ? (c.byNote[n] / t) * 100 : 0)
   }
   const sa = share(calcA)
   const sb = share(calcB)
@@ -197,7 +181,7 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
 
       <div className="card card-pad cmp-struct">
         <h3 className="card-title">
-          Structure <small>top → base · share of the scent, by intensity</small>
+          Structure <small>top → base · share of the neat concentrate</small>
         </h3>
         {NOTE_ORDER.map((n) => (
           <div key={n} className="cmp-struct-row">
@@ -225,8 +209,8 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
         ))}
       </div>
 
-      <div className="row mb" style={{ gap: 10, flexWrap: 'wrap' }}>
-        {!mobile && <span className="label">Materials</span>}
+      <div className="row mb" style={{ gap: 10 }}>
+        <span className="label">Materials</span>
         <Seg
           value={show}
           onChange={setShow}
@@ -235,21 +219,7 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
             { value: 'changes', label: `Changes ${changes}` }
           ]}
         />
-        <div className="spacer" />
-        <Seg
-          value={by}
-          onChange={setBy}
-          options={[
-            { value: 'amount', label: 'Amount' },
-            { value: 'scent', label: 'Scent' }
-          ]}
-        />
       </div>
-      {by === 'scent' && (
-        <p className="faint small cmp-by-note">
-          Share of what you smell: √(amount × intensity) per material — a trace of a powerful material counts for more than its weight. Set the intensity on each material.
-        </p>
-      )}
 
       {mobile ? (
         <div className="card cmp-list">
