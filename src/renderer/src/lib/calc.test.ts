@@ -238,8 +238,6 @@ describe('helpers', () => {
     const t = c.rows[0]
     expect(t.neatPct).toBeLessThan(0.3)
     expect(t.scentPct).toBeGreaterThan(5)
-    const d = diffVersions(c.rows, c.rows, 'scent').find((x) => x.materialId === 't')!
-    expect(d.a).toBeCloseTo(t.scentPct)
   })
 })
 

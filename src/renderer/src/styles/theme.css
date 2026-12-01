@@ -1420,4 +1420,3 @@ input.impact-range::-moz-range-thumb { width: 18px; height: 18px; border-radius:
 .impact-ticks span:first-child { left: 0; transform: none; }
 .impact-ticks span:last-child { left: auto; right: 0; transform: none; }
 .impact-ticks span.on { color: var(--text); }
-.cmp-by-note { margin: -4px 2px 10px; line-height: 1.55; }
