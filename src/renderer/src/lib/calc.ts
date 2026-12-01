@@ -57,6 +57,8 @@ export interface FormulaCalc {
   /** Scent shares (RowCalc.scentPct) summed per note — the note structure as you smell it. */
   byNoteScent: Record<NoteLevel, number>
   byFamily: { familyId: string; grams: number }[]
+  /** Families as you smell them: scentPct summed per family (in `grams` for the donut). */
+  byFamilyScent: { familyId: string; grams: number }[]
   materialCount: number
   batch: BatchCalc
   ifra: IfraResult
@@ -351,11 +353,13 @@ export function computeFormula(
   const byNote: Record<NoteLevel, number> = { top: 0, heart: 0, base: 0 }
   const byNoteScent: Record<NoteLevel, number> = { top: 0, heart: 0, base: 0 }
   const fam = new Map<string, number>()
+  const famScent = new Map<string, number>()
   for (const r of calcRows) {
     if (!r.material) continue
     byNote[r.material.note] += r.neatGrams
     byNoteScent[r.material.note] += r.scentPct
     fam.set(r.material.family, (fam.get(r.material.family) ?? 0) + r.neatGrams)
+    famScent.set(r.material.family, (famScent.get(r.material.family) ?? 0) + r.scentPct)
   }
   const byFamily = [...fam.entries()]
     .map(([familyId, grams]) => ({ familyId, grams }))
@@ -372,6 +376,10 @@ export function computeFormula(
     byNote,
     byNoteScent,
     byFamily,
+    byFamilyScent: [...famScent.entries()]
+      .map(([familyId, grams]) => ({ familyId, grams }))
+      .filter((f) => f.grams > 0)
+      .sort((a, b) => b.grams - a.grams),
     materialCount: new Set(rows.filter((r) => materials.has(r.materialId)).map((r) => r.materialId)).size,
     batch,
     ifra: computeIfra(calcRows, conc, settings, accords, share),
