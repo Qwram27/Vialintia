@@ -1366,7 +1366,7 @@ function Inspector({
     <>
             <section className="insp-sec">
               <h3 className="card-title">
-                Structure <small>as you smell it · by intensity</small>
+                Structure <small>as you feel it · by intensity</small>
               </h3>
               <StructureChart byNote={calc.byNoteScent} settings={settings} />
             </section>
