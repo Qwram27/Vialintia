@@ -8,7 +8,9 @@ export interface RowCalc {
   grams: number // weighed mass (material + its solvent)
   weighedPct: number // % of concentrate as weighed
   neatGrams: number
-  neatPct: number // % of neat material in concentrate
+  neatPct: number // neat material as % of the concentrate as weighed (dilution solvent included in the total)
+  /** Active %: this material's share of the aroma (neat materials only, dilution solvent left out) — sums to 100 %. */
+  activePct: number
   /** Share of what you smell, %: √(neat amount × intensity) of this row over all rows (Stevens' power law). */
   scentPct: number
   productPct: number // % of neat material in finished product
@@ -332,6 +334,8 @@ export function computeFormula(
   const costPerKg = totalGrams > 0 ? (cost / totalGrams) * 1000 : 0
   const share = totalGrams > 0 && neatGrams > 0 ? neatGrams / totalGrams : 1
   const batch = computeBatch(formula, totalGrams, costPerKg, settings, share)
+  // the % of aroma the finished product really gets (diluted rows can make the set % unreachable)
+  const actualConc = totalGrams > 0 && neatGrams > 0 ? Math.min(conc, share * 100) : conc
 
   // Perceived strength grows with the square root of (amount × intensity): a trace of a powerful
   // material is far more present than its share by weight, a lot of a weak one far less.
@@ -344,8 +348,9 @@ export function computeFormula(
       ...r,
       weighedPct,
       neatPct,
+      activePct: neatGrams > 0 ? (r.neatGrams / neatGrams) * 100 : 0,
       scentPct: perceivedSum > 0 ? (perceived[i] / perceivedSum) * 100 : 0,
-      productPct: (neatPct * conc) / 100 / share,
+      productPct: (neatPct * actualConc) / 100 / share,
       batchGrams: r.grams * batch.scale
     }
   })
@@ -382,9 +387,9 @@ export function computeFormula(
       .sort((a, b) => b.grams - a.grams),
     materialCount: new Set(rows.filter((r) => materials.has(r.materialId)).map((r) => r.materialId)).size,
     batch,
-    ifra: computeIfra(calcRows, conc, settings, accords, share),
+    ifra: computeIfra(calcRows, actualConc, settings, accords, share),
     neatShare: share,
-    actualConcentration: totalGrams > 0 && neatGrams > 0 ? Math.min(conc, share * 100) : conc
+    actualConcentration: actualConc
   }
 }
 
@@ -497,7 +502,7 @@ export interface DiffRow {
 export function diffVersions(a: RowCalc[], b: RowCalc[]): DiffRow[] {
   const sum = (rows: RowCalc[]) => {
     const m = new Map<string, number>()
-    for (const r of rows) m.set(r.row.materialId, (m.get(r.row.materialId) ?? 0) + r.neatPct)
+    for (const r of rows) m.set(r.row.materialId, (m.get(r.row.materialId) ?? 0) + r.activePct)
     return m
   }
   const ma = sum(a)

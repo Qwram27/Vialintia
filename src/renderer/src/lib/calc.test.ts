@@ -242,6 +242,19 @@ describe('helpers', () => {
 })
 
 describe('dilutions in the concentrate and in accords', () => {
+  it('Active % is the share of the aroma (solvent left out) and the batch still lands on the set %', () => {
+    // 2 drops neat + 2 drops of a 5 % solution: the aroma is 2.1 drops of 4
+    const materials = new Map([['a', mat('a')], ['b', mat('b')]])
+    const rows = [{ id: '1', materialId: 'a', amount: 2, dilution: 100 }, { id: '2', materialId: 'b', amount: 2, dilution: 5 }]
+    const c = computeFormula(formula({ unit: 'drops', concentration: 22 }), rows, materials, settings)
+    expect(c.rows[0].activePct).toBeCloseTo((2 / 2.1) * 100)
+    expect(c.rows.reduce((s, r) => s + r.activePct, 0)).toBeCloseTo(100)
+    expect(c.neatShare).toBeCloseTo(2.1 / 4)
+    // 22 % aroma in the product: the concentrate is 22 / 0.525 = 41.9 % of it
+    expect((c.batch.concentrateG / c.batch.productG) * 100).toBeCloseTo(22 / (2.1 / 4))
+    expect(c.rows[0].productPct).toBeCloseTo((2 / 2.1) * 22)
+  })
+
   it('a diluted formula cannot be 100 % aroma', () => {
     const materials = new Map([['a', mat('a')], ['b', mat('b')]])
     const f = { ...formula(), concentration: 100 }
