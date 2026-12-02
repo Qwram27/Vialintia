@@ -66,7 +66,7 @@ export function formulaToCsv(formula: Formula, calc: FormulaCalc, settings: Sett
       r.row.dilution,
       r.row.dilution < 100 ? r.row.solvent ?? '' : '',
       r.weighedPct.toFixed(4),
-      r.neatPct.toFixed(4),
+      r.activePct.toFixed(4),
       r.material?.ifraLimit ?? '',
       r.batchGrams.toFixed(4)
     ]),
@@ -105,7 +105,7 @@ export function formulaToPdfHtml(formula: Formula, versionLabel: string, calc: F
         <td class="c">${r.row.dilution < 100 ? `${fmtTrim(r.row.dilution)}% ${esc(r.row.solvent ?? '')}` : '100%'}</td>
         <td>${fmtSmart(r.row.amount)}</td>
         <td>${fmtPct(r.weighedPct)}</td>
-        <td>${fmtPct(r.neatPct)}</td>
+        <td>${fmtPct(r.activePct)}</td>
         <td>${ifra ? `${fmtSmart(ifra.limit)}${flag ? ' !' : ''}` : '–'}</td>
         <td>${fmt(r.batchGrams, 3)}</td>
         <td class="chk"></td>
@@ -210,7 +210,7 @@ export function formulaToPdfHtml(formula: Formula, versionLabel: string, calc: F
     <tbody>${rows}</tbody>
     <tfoot><tr>
       <td></td><td class="l">Total</td><td></td><td></td><td></td>
-      <td>${fmtSmart(amountSum)}</td><td>100.0%</td><td>${fmtPct(calc.rows.reduce((s, r) => s + r.neatPct, 0))}</td><td></td><td>${fmt(b.concentrateG, 3)}</td><td></td>
+      <td>${fmtSmart(amountSum)}</td><td>100.0%</td><td>${fmtPct(calc.rows.reduce((s, r) => s + r.activePct, 0))}</td><td></td><td>${fmt(b.concentrateG, 3)}</td><td></td>
     </tr></tfoot>
   </table>
 
