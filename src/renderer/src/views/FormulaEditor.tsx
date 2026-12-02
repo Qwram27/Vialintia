@@ -713,7 +713,7 @@ function Composition({
               <th>Amount ({UNIT_LABEL[formula.unit]})</th>
               <th>Dilution</th>
               <th title="Share of the concentrate as weighed">Weighed %</th>
-              <th title="Neat (undiluted) material as % of the concentrate">Active %</th>
+              <th title="Share of the aroma: neat (undiluted) material only, dilution solvent left out — adds up to 100 %">Active %</th>
               <th>IFRA</th>
               {showBatch && <th title="Weighed grams for the batch set in the sidebar">Batch g</th>}
               <th style={{ width: 30 }} />
@@ -830,8 +830,8 @@ function Composition({
                       )}
                     </div>
                   </td>
-                  <td title={`Neat in concentrate: ${fmtSmart(r.neatPct)}%${r.cost ? ` · cost ${settings.currency}${fmt(r.cost, 2)}` : ''}`}>{fmtPct(r.weighedPct)}</td>
-                  <td>{fmtPct(r.neatPct)}</td>
+                  <td title={`Share of the aroma: ${fmtSmart(r.activePct)}%${r.cost ? ` · cost ${settings.currency}${fmt(r.cost, 2)}` : ''}`}>{fmtPct(r.weighedPct)}</td>
+                  <td>{fmtPct(r.activePct)}</td>
                   <td>
                     <IfraBadge entry={rowIfraEntry(calc.ifra, m, accords)} />
                   </td>
@@ -857,7 +857,7 @@ function Composition({
                   {formula.unit !== 'g' ? `${fmtSmart(calc.totalGrams)} g` : ''}
                 </td>
                 <td>100.0%</td>
-                <td>{fmtPct(calc.rows.reduce((s, r) => s + (r.neatPct || 0), 0))}</td>
+                <td>{fmtPct(calc.rows.reduce((s, r) => s + (r.activePct || 0), 0))}</td>
                 <td />
                 {showBatch && <td>{fmt(calc.batch.concentrateG, 2)}</td>}
                 <td />
@@ -989,7 +989,7 @@ function MobileComposition({
               </span>
               <span className="cl-side">
                 <span className="cl-v">{fmt(r.row.amount, amtDec)}</span>
-                <span className="cl-s">{fmtPct(r.neatPct)}</span>
+                <span className="cl-s">{fmtPct(r.activePct)}</span>
               </span>
             </button>
             </Fragment>
@@ -1082,7 +1082,7 @@ function MobileComposition({
             </div>
             <div>
               <span className="k">Active</span>
-              <span className="v">{fmtPct(editing.neatPct)}</span>
+              <span className="v">{fmtPct(editing.activePct)}</span>
             </div>
             <div>
               <span className="k">Batch</span>
