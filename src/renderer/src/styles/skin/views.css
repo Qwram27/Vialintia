@@ -1,0 +1,123 @@
+/* ─────────────────────────────────────────────────────────────
+   skin 2 · views — dashboard, editor, library, analyze, settings,
+   assemble, labels, pyramid
+   ───────────────────────────────────────────────────────────── */
+
+/* ── dashboard ── */
+.folder-bar .vchip.on { box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.folder-bar .folder-add { border-style: dashed; background: transparent; }
+.toolbar-pair { gap: 8px; }
+.fcard-top { letter-spacing: .24em; }
+.fcard-foot { letter-spacing: .12em; }
+.fcard .tag { background: transparent; }
+.fcard-actions .btn { background: rgba(0,0,0,.4); }
+
+/* ── editor ── */
+.title-input { border-bottom: 1px solid transparent; }
+.title-input:hover { border-bottom-color: var(--line); }
+.title-input:focus { border-bottom-color: rgba(255,255,255,.55); }
+.editor-foot { border-top: 1px solid var(--line-soft); }
+.stat-row .v { color: var(--text); }
+.stat-big { font-weight: 100; letter-spacing: -.06em; }
+.pane-body .card-title, .insp-sec > .card-title { color: var(--text); }
+.insp-sec > .card-title::after { content: ''; flex: 1; height: 1px; margin-left: 12px; background: linear-gradient(90deg, var(--line), transparent); }
+.insp-sec > .card-title small { order: 3; }
+.legend-item .pct { color: var(--text-2); }
+.struct-row .v { font-weight: 100; letter-spacing: -.06em; }
+
+/* test notes & stars */
+.note-card .when { letter-spacing: .14em; }
+.stars button.on { color: #fff; }
+
+/* ── phone: editor header — status, versions and tags share two rows, not four ── */
+@media (max-width: 700px) {
+  .editor-page .editor-head { gap: 12px; margin-bottom: 14px; }
+  .editor-page .title-input { font-size: 26px; }
+  .editor-head .head-meta { flex-wrap: wrap; gap: 8px 6px; margin-top: 10px; align-items: center; }
+  .editor-head .head-meta > .seg { width: auto; display: inline-flex; order: 1; }
+  .editor-head .head-meta > .seg button { flex: none; padding-left: 14px; padding-right: 14px; }
+  .editor-head .head-meta > .versions { order: 2; width: auto; margin: 0; flex-wrap: nowrap; gap: 6px; }
+  .editor-head .head-meta > .tag { order: 3; }
+  .editor-head .head-meta > .input { order: 4; width: 112px !important; }
+  .editor-head .versions .btn-sm { padding: 0 8px; }
+  .m-comp-tools { margin-bottom: 4px; }
+}
+
+/* ── library ── */
+.drawer { padding: 22px 24px; border-radius: var(--r-lg); }
+.ltable td { height: 42px; }
+.impact-v { letter-spacing: .1em; }
+
+/* ── analyze ── */
+.cmp-tile { border-radius: var(--r-lg); }
+.cmp-tile .v { font-weight: 100; letter-spacing: -.06em; }
+.cmp-tile-main .v { font-weight: 100; }
+.cmp-struct-row { border-top: 1px solid var(--line-soft); }
+.delta-up { color: #fff; }
+.delta-down { color: var(--text-2); }
+
+/* ── settings ── */
+.color-item { border-radius: 8px; background: rgba(255,255,255,.02); }
+.swatch-btn { border-radius: 4px; }
+.swatches button { border-radius: 4px; }
+.data-actions .btn { height: 36px; }
+
+/* ── assemble: the tick-off list ── */
+.asm-step {
+  border-radius: 9px; background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.05);
+  transition: box-shadow .3s var(--ease-out), opacity .3s, transform .4s var(--spring);
+}
+.asm-step.current { box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), inset 0 1px 0 rgba(255,255,255,.12); transform: translateX(2px); }
+.asm-step.done .asm-what, .asm-step.done .asm-amt, .asm-step.done .asm-no { opacity: .4; }
+.asm-no { letter-spacing: .1em; }
+.asm-amt-btn .v { font-weight: 200; letter-spacing: -.04em; }
+.asm-tick { border-radius: var(--ctl); border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.03); transition: background .25s, border-color .25s, color .25s, transform .3s var(--spring); }
+.asm-tick:hover { border-color: rgba(255,255,255,.4); color: var(--text); }
+.asm-tick.on { background: var(--fill); border-color: rgba(255,255,255,.7); color: #fff; }
+.asm-tick.on svg { animation: pop .35s var(--spring); }
+.asm-size .v { font-weight: 100; letter-spacing: -.06em; }
+.asm-hist-item { border-top: 1px solid var(--line-soft); }
+.asm-hist-row { border-left-color: var(--line-2); }
+
+/* ── labels dialog ── */
+.lbl-preview { border-radius: 3px; box-shadow: 0 0 0 1px var(--line-2), 0 18px 36px -16px rgba(0,0,0,.9); }
+
+/* ── pyramid ── */
+.ntile { border-radius: var(--ctl); background: rgba(255,255,255,.025); transition: border-color .2s, background .25s, transform .35s var(--spring); }
+.ntile:hover { border-color: var(--line-2); background: rgba(255,255,255,.055); transform: translateY(-1px); }
+.ntile.on { background: var(--fill); border-color: rgba(255,255,255,.55); color: var(--fill-ink); }
+.pyr-tier { border-radius: var(--ctl); background: rgba(255,255,255,.012); transition: border-color .25s, background .25s; }
+.pyr-tier.active { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.025); }
+.ntile-sym { font-weight: 400; }
+
+/* ── phone: sheets and collapsibles ── */
+.m-block-head .chev { transition: transform .3s var(--spring); }
+.m-block-head .t { letter-spacing: .26em; }
+.m-sheet-stats { border-radius: 8px; background: rgba(255,255,255,.07); }
+.m-sheet-stats > div { background: #0d0d10; }
+.m-sheet-stats .v { font-weight: 300; }
+
+/* ── dashboard readouts: the whole archive at a glance ── */
+.readout {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px;
+  border: 1px solid transparent; border-radius: var(--r-lg);
+  background: var(--ink) padding-box, var(--hair) border-box;
+}
+.readout-cell { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px 14px; min-width: 0; }
+.readout-cell + .readout-cell { border-left: 1px solid var(--line-soft); }
+.readout-cell .v { font-size: 30px; font-weight: 100; line-height: 1; letter-spacing: -.06em; display: flex; align-items: baseline; gap: 8px; }
+.readout-cell .v i { font-style: normal; font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.readout-cell.alert .v i { color: #000; background: #f4f4f5; padding: 1px 5px; border-radius: 3px; }
+.readout-cell .k { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+@media (max-width: 700px) {
+  .readout-cell { padding: 12px 10px 11px; gap: 6px; }
+  .readout-cell .v { font-size: 21px; }
+  .readout-cell .k { font-size: 7.5px; letter-spacing: .12em; }
+}
+
+/* card: note split as numbers under the bar */
+.fcard-spec { display: flex; gap: 14px; margin-top: -4px; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
+.fcard-spec span { display: inline-flex; align-items: center; gap: 6px; }
+.fcard-spec i { width: 5px; height: 5px; border-radius: 1px; display: inline-block; }
+.fcard-spec b { font-weight: 400; color: var(--text-2); letter-spacing: .04em; }
