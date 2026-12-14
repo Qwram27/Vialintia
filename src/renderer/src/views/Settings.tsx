@@ -8,6 +8,7 @@ import { useStore } from '@/store/store'
 import { confirmDialog, toast } from '@/store/ui'
 import { uid } from '@/lib/id'
 import { NumberInput } from '@/components/NumberInput'
+import { effectsOn, setEffects } from '@/lib/fx'
 import { ColorSwatch } from '@/components/ColorPicker'
 import { FamilyDonut, StructureChart } from '@/components/Charts'
 import { IconDownload, IconFolder, IconPlus, IconReset, IconTrash, IconUpload } from '@/components/Icons'
@@ -19,6 +20,7 @@ export function SettingsView() {
   const updateSettings = useStore((s) => s.updateSettings)
   const importData = useStore((s) => s.importData)
   const resetAll = useStore((s) => s.resetAll)
+  const [fx, setFx] = useState(effectsOn())
 
   /** Import a formulas, materials or settings export (or an old full backup) — merged into what is here, nothing deleted. */
   async function restoreFromFile() {
@@ -178,6 +180,26 @@ export function SettingsView() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div className="card card-pad">
+            <h3 className="card-title">Appearance</h3>
+            <div className="field">
+              <label>Effects</label>
+              <Seg
+                block
+                value={fx ? 'on' : 'off'}
+                onChange={(v) => {
+                  setFx(v === 'on')
+                  setEffects(v === 'on')
+                }}
+                options={[
+                  { value: 'on', label: 'On' },
+                  { value: 'off', label: 'Off' }
+                ]}
+              />
+              <span className="hint">Motion and surface effects. Off = static screens (kept on this device; the system “reduce motion” setting is always respected).</span>
+            </div>
+          </div>
+
           <div className="card card-pad">
             <h3 className="card-title">Calculation</h3>
             <div className="field mb">
@@ -340,7 +362,7 @@ export function SettingsView() {
             <div className="muted small" style={{ lineHeight: 1.7 }}>
               Vialintia {APP_VERSION} — fine fragrance formulation archive.
               <br />
-              Percentages: <b>Weighed %</b> is the share of what you put on the scale; <b>Active %</b> is the neat material in the concentrate (dilution removed); IFRA still checks the neat material in the finished
+              Percentages: <b>Weighed %</b> is the share of what you put on the scale; <b>Active %</b> is a material&apos;s share of the aroma (neat materials only, dilution solvent left out — adds up to 100 %); IFRA still checks the neat material in the finished
               perfume after dilution and the chosen concentration — the figure IFRA limits apply to.
             </div>
           </div>
