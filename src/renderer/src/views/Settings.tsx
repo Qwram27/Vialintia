@@ -1,5 +1,4 @@
 import { isWeb } from '@/platform'
-import { Letters } from '@/components/Letters'
 import { Seg } from '@/components/Seg'
 import { APP_VERSION } from '@shared/version'
 import { useEffect, useState } from 'react'
@@ -81,9 +80,7 @@ export function SettingsView() {
       <div className="page-head">
         <div>
           <div className="page-kicker">System · Preferences</div>
-          <h1 className="page-title">
-            <Letters text="Settings" />
-          </h1>
+          <h1 className="page-title">Settings</h1>
         </div>
       </div>
 

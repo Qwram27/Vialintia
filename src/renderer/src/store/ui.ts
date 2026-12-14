@@ -40,11 +40,8 @@ if (typeof window !== 'undefined') {
 
 type VtDoc = Document & { startViewTransition?: (cb: () => Promise<void> | void) => { finished: Promise<void> } }
 
-/**
- * Go to a route. With View Transitions (Chrome, Safari 18+) and effects on, the new view opens as a
- * circle from the pointer; `morph` = an element (a card's name) that flies into the new view's title.
- */
-export function navigate(path: string, opts?: { morph?: HTMLElement | null }) {
+/** Go to a route. With View Transitions (Chrome, Safari 18+) and effects on, the new view opens as a circle from the pointer. */
+export function navigate(path: string) {
   const target = path.startsWith('#') ? path : `#${path}`
   if (location.hash === target) return
   const doc = document as VtDoc
@@ -56,11 +53,6 @@ export function navigate(path: string, opts?: { morph?: HTMLElement | null }) {
   }
   root.style.setProperty('--vt-x', lastPress.abs ? `${lastPress.x}px` : '50%')
   root.style.setProperty('--vt-y', lastPress.abs ? `${lastPress.y}px` : '50%')
-  const m = opts?.morph
-  if (m) {
-    m.style.setProperty('view-transition-name', 'fname')
-    root.style.setProperty('--vtn-title', 'fname')
-  }
   const want = routeKey(parseHash(target))
   root.classList.add('vt-active')
   const t = doc.startViewTransition(
@@ -78,8 +70,6 @@ export function navigate(path: string, opts?: { morph?: HTMLElement | null }) {
   )
   const clean = () => {
     root.classList.remove('vt-active')
-    m?.style.removeProperty('view-transition-name')
-    root.style.removeProperty('--vtn-title')
   }
   t.finished.then(clean, clean)
 }

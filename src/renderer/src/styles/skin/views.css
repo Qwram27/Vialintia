@@ -11,17 +11,17 @@
 .pane-head .seg { display: flex; align-items: flex-end; gap: 3px; padding: 0; background: none; box-shadow: none; border-radius: 0; }
 .pane-head .seg-thumb { display: none; }
 .pane-head .seg button {
-  position: relative; height: 34px; padding: 0 24px; border-radius: 0; flex: 0 0 auto; color: var(--muted);
-  background:
-    linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)) 0 0 / 100% 1px no-repeat,
-    linear-gradient(180deg, #0d0d10, #07070a);
-  clip-path: polygon(0 100%, 14px 0, 100% 0, calc(100% - 14px) 100%);
-  transition: height .3s var(--spring), color .2s, background .2s;
+  position: relative; height: 36px; padding: 0 22px; flex: 0 0 auto; color: var(--muted);
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, #131316, #0a0a0c);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), inset 1px 0 0 rgba(255,255,255,.045), inset -1px 0 0 rgba(255,255,255,.045);
+  transition: height .3s var(--spring), color .2s, background .2s, box-shadow .2s;
 }
 .pane-head .seg-block button { flex: 1 1 0; }
 .pane-head .seg button.on {
-  height: 42px; margin-bottom: -1px; z-index: 2; color: #fff;
-  background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.28)) 0 0 / 100% 1px no-repeat, linear-gradient(180deg, #17171b, #101013);
+  height: 43px; margin-bottom: -1px; z-index: 2; color: #fff;
+  background: linear-gradient(180deg, #1b1b20, #101013);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 1px 0 0 rgba(255,255,255,.09), inset -1px 0 0 rgba(255,255,255,.09);
 }
 .pane-body { animation: tab-turn .45s var(--ease-out) backwards; transform-origin: 50% 0; }
 
@@ -131,7 +131,7 @@
 .m-sheet-stats .v { font-weight: 300; }
 
 @media (hover: hover) {
-  .pane-head .seg button:hover { color: var(--text); background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.16)) 0 0 / 100% 1px no-repeat, linear-gradient(180deg, #141418, #0a0a0d); }
+  .pane-head .seg button:hover { color: var(--text); background: linear-gradient(180deg, #19191d, #0d0d10); }
   .pane-head .seg button.on:hover { color: #fff; }
   .asm-tick:hover:not(:active) { color: var(--text); box-shadow: var(--key-hi); }
   .ntile:hover:not(:active) { box-shadow: var(--key-hi); transform: translateY(-1px); background: var(--key-face); }
