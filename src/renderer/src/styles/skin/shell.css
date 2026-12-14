@@ -12,14 +12,18 @@
   box-shadow: var(--shadow);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-/* the stage: organic contour lines behind everything that scrolls */
-.main {
+/* the stage: a surface layer (fill, hairline, contour field) behind the scroller */
+.stage-bg {
+  grid-area: 1 / 2; position: relative; overflow: hidden; pointer-events: none; contain: layout paint style;
   border: 1px solid transparent; border-radius: var(--r-panel);
-  background:
-    url('./contour.svg') 50% 50% / cover no-repeat padding-box,
-    linear-gradient(#060608, #060608) padding-box,
-    var(--hair) border-box;
+  background: linear-gradient(#060608, #060608) padding-box, var(--hair) border-box;
   box-shadow: var(--shadow);
+}
+.stage-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.main { grid-area: 1 / 2; border: 1px solid transparent; border-radius: var(--r-panel); background: none; box-shadow: none; }
+@media (hover: hover) and (min-width: 701px) {
+  /* the field drifts against the pointer (fx.ts) — a decorative layer, no text on it */
+  .stage-bg svg { transform: translate3d(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px), 0) scale(1.04); transition: transform .5s var(--ease-out); }
 }
 
 /* brand */
@@ -77,37 +81,19 @@
 
 @media (max-width: 1360px) { .page { padding: 26px 26px 70px; } }
 
-/* ── phone: no frames, a floating dock of keys at the bottom ── */
+/* ── phone: no frames; the bottom bar is the original flat X-style bar from theme.css (owner prefers it) ── */
 @media (max-width: 700px) {
   .app { padding: 0; gap: 0; }
   .sidebar { display: none; }
-  .main {
-    border: 0; border-radius: 0; box-shadow: none; padding-bottom: calc(var(--tabbar-h) + var(--sab) + 30px);
-    background: transparent;
-  }
-  .app { background: linear-gradient(rgba(6,6,8,.55), rgba(6,6,8,.55)), url('./contour.svg') 50% 0 / cover no-repeat, #060608; }
+  .main { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+  .stage-bg { grid-area: auto; position: absolute; inset: 0; border: 0; border-radius: 0; box-shadow: none; background: #060608; }
+  .stage-bg::after { content: ''; position: absolute; inset: 0; background: rgba(6,6,8,.5); } /* quieter field behind phone text */
   .topbar { height: calc(44px + var(--sat)); background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; padding-left: calc(16px + var(--sal)); }
   .page { padding: 20px calc(16px + var(--sar)) 24px calc(16px + var(--sal)); }
   .page-head { margin-bottom: 20px; padding-bottom: 20px; align-items: stretch; }
   .page-title { font-size: clamp(36px, 11.5vw, 52px); }
   .page-kicker { margin-bottom: 14px; }
 
-  .tabbar {
-    left: calc(10px + var(--sal)); right: calc(10px + var(--sar)); bottom: calc(8px + var(--sab));
-    padding: 6px; gap: 6px; border-radius: 16px;
-    background: #08080a;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.16), 0 20px 30px -12px #000;
-  }
-  .tab-item {
-    border-radius: 11px;
-    background: var(--key-face) !important;
-    box-shadow: var(--key) !important;
-    color: var(--muted);
-  }
-  .tab-item.active { background: var(--key-face-on) !important; box-shadow: var(--key-down) !important; color: #fff; }
-  .tab-item:active { box-shadow: var(--key-down) !important; }
-  .tab-item::after { bottom: 3px; height: 2px; background: #fff; }
-  .toasts { bottom: calc(var(--tabbar-h) + var(--sab) + 26px); }
 }
 
 @media (hover: hover) {

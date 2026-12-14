@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { Letters } from '@/components/Letters'
+import { Count } from '@/components/Count'
 import type { Formula, FormulaStatus } from '@shared/types'
 import { csvToFormula } from '@/lib/importFormula'
 import { currentVersion, useAccordIndex, useMaterialMap, useStore } from '@/store/store'
@@ -209,7 +211,10 @@ export function Dashboard() {
         <div>
           <div className="page-kicker">Archive · AV27</div>
           <h1 className="page-title">
-            Formulas<sup>{String(formulas.length).padStart(2, '0')}</sup>
+            <Letters text="Formulas" />
+            <sup>
+              <Count to={formulas.length} />
+            </sup>
           </h1>
           {formulas.length === 0 && <div className="page-sub">000 entries · {materials.size} materials</div>}
         </div>
@@ -235,7 +240,7 @@ export function Dashboard() {
           ).map(([k, v, g]) => (
             <div key={k} className={`readout-cell${k === 'IFRA flags' && v ? ' alert' : ''}`}>
               <span className="v">
-                {String(v).padStart(k === 'Materials' ? 3 : 2, '0')}
+                <Count to={v} pad={k === 'Materials' ? 3 : 2} />
                 {g && <i>{g}</i>}
               </span>
               <span className="k">{k}</span>
@@ -356,7 +361,7 @@ export function Dashboard() {
                 </thead>
                 <tbody>
                   {list.map(({ f, v, no, calc }, i) => (
-                    <tr key={f.id} style={{ '--i': i } as React.CSSProperties} onClick={() => navigate(`/formula/${f.id}`)} onContextMenu={(e) => cardMenu(e, f)} {...press((p) => cardMenu(p, f))}>
+                    <tr key={f.id} style={{ '--i': i } as React.CSSProperties} onClick={(e) => navigate(`/formula/${f.id}`, { morph: e.currentTarget.querySelector('.idx-name') as HTMLElement | null })} onContextMenu={(e) => cardMenu(e, f)} {...press((p) => cardMenu(p, f))}>
                       <td className="l idx-no">{no}</td>
                       <td className="l idx-name">{f.name}</td>
                       <td className="l">
@@ -388,7 +393,7 @@ export function Dashboard() {
           ) : (
           <div className="formula-grid">
             {list.map(({ f, v, no, calc }, i) => (
-              <div key={f.id} className="card fcard" style={{ '--i': i } as React.CSSProperties} onClick={() => navigate(`/formula/${f.id}`)} onContextMenu={(e) => cardMenu(e, f)} {...press((p) => cardMenu(p, f))}>
+              <div key={f.id} className="card fcard" style={{ '--i': i } as React.CSSProperties} onClick={(e) => navigate(`/formula/${f.id}`, { morph: e.currentTarget.querySelector('.fcard-name') as HTMLElement | null })} onContextMenu={(e) => cardMenu(e, f)} {...press((p) => cardMenu(p, f))}>
                 <div className="fcard-actions" onClick={(e) => e.stopPropagation()}>
                   <button
                     className="btn btn-ghost btn-icon"
