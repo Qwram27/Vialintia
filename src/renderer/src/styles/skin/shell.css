@@ -1,0 +1,103 @@
+/* ─────────────────────────────────────────────────────────────
+   skin 3 · shell — two floating panels (rail + stage), key navigation,
+   big editorial page heads, phone dock
+   ───────────────────────────────────────────────────────────── */
+
+/* ── desktop: the app is two panels floating on black ── */
+.app { padding: 12px; gap: 12px; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.sidebar {
+  padding: 20px 14px 14px;
+  border: 1px solid transparent; border-radius: var(--r-panel);
+  background: var(--ink) padding-box, var(--hair) border-box;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+/* the stage: a surface layer (fill, hairline, contour field) behind the scroller */
+.stage-bg {
+  grid-area: 1 / 2; position: relative; overflow: hidden; pointer-events: none; contain: layout paint style;
+  border: 1px solid transparent; border-radius: var(--r-panel);
+  background: linear-gradient(#060608, #060608) padding-box, var(--hair) border-box;
+  box-shadow: var(--shadow);
+}
+.stage-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.main { grid-area: 1 / 2; border: 1px solid transparent; border-radius: var(--r-panel); background: none; box-shadow: none; }
+@media (hover: hover) and (min-width: 701px) {
+  /* the field drifts against the pointer (fx.ts) — a decorative layer, no text on it */
+  .stage-bg svg { transform: translate3d(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px), 0) scale(1.04); transition: transform .5s var(--ease-out); }
+}
+
+/* brand */
+.brand { padding: 4px 8px 26px; }
+.brand-name { letter-spacing: .5em; font-size: 12.5px; }
+.brand-sub { color: var(--faint); letter-spacing: .26em; }
+.brand-rule { background: linear-gradient(90deg, var(--line-2), transparent); }
+
+/* navigation: tactile keys. raised = available, pressed-in = you are here */
+.nav { gap: 9px; }
+.nav-item {
+  height: 42px; padding: 0 14px; border-radius: var(--ctl);
+  background: var(--key-face); box-shadow: var(--key); color: var(--text-2); letter-spacing: .17em;
+  transition: box-shadow .18s var(--ease-out), color .2s, transform .18s var(--ease-out), background .2s;
+}
+.nav-item:active { transform: translateY(2px); box-shadow: var(--key-down); }
+.nav-item.active { background: var(--key-face-on); box-shadow: var(--key-down); color: #fff; transform: none; }
+.nav-item::before { /* a lit edge on the key you are on */
+  content: ''; position: absolute; left: 0; top: 11px; bottom: 11px; width: 2px; background: #fff; border-radius: 0 2px 2px 0;
+  transform: scaleY(0); opacity: 0; transition: transform .45s var(--spring), opacity .25s;
+}
+.nav-item.active::before { transform: scaleY(1); opacity: 1; }
+.nav-item .nav-icon { color: var(--muted); transition: color .2s, transform .35s var(--spring); }
+.nav-item.active .nav-icon { color: #fff; }
+
+/* recent: a quiet index, not keys */
+.nav-section { letter-spacing: .26em; color: var(--faint); padding: 28px 8px 10px; }
+.recent-item { height: auto; padding: 7px 8px; box-shadow: none; background: transparent; border-radius: 6px; letter-spacing: .06em; color: var(--muted); }
+.recent-item:active { transform: none; box-shadow: none; }
+.recent-item.active { background: rgba(255,255,255,.07); box-shadow: none; color: #fff; }
+.recent-item::before { top: 6px; bottom: 6px; }
+.recent-item .idx { color: var(--faint); }
+.recent-item.active .idx { color: var(--text-2); }
+.sidebar-foot { border-top: 1px solid var(--line-soft); letter-spacing: .22em; }
+
+/* top bar: breadcrumbs + save state; solid black on phones (iOS) */
+.topbar { height: 46px; background: rgba(6,6,8,.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: var(--r-panel) var(--r-panel) 0 0; padding-left: 36px; letter-spacing: .2em; }
+.topbar.scrolled { border-bottom-color: var(--line); }
+.crumb .cur { color: var(--text); }
+.savestate i { transition: background .3s, transform .4s var(--spring); }
+.savestate.saved i { transform: scale(1.15); }
+
+/* ── page heads: big editorial type, plain white ── */
+.page { padding: 30px 40px 80px; }
+.page-head { margin-bottom: 34px; padding-bottom: 26px; border-bottom: 1px solid var(--line); position: relative; }
+@media (min-width: 701px) { .page-head { align-items: flex-end; } }
+.page-head::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 64px; height: 1px; background: #fff; }
+.page-title { font-size: clamp(46px, 5.6vw, 92px); font-weight: 200; letter-spacing: -.075em; line-height: .9; color: var(--text); }
+.page-title sup { font-size: .2em; font-weight: 400; letter-spacing: .12em; vertical-align: top; margin-left: .6em; color: var(--muted); position: relative; top: .5em; }
+.page-kicker { letter-spacing: .32em; color: var(--muted); margin-bottom: 20px; }
+.page-kicker::before { content: '['; width: auto; height: auto; background: none; color: var(--faint); margin-right: -4px; }
+.page-kicker::after { content: ']'; color: var(--faint); margin-left: -4px; order: 2; }
+.page-sub { letter-spacing: .12em; color: var(--muted); margin-top: 16px; }
+.title-input { font-weight: 200; letter-spacing: -.07em; caret-color: #fff; }
+
+@media (max-width: 1360px) { .page { padding: 26px 26px 70px; } }
+
+/* ── phone: no frames; the bottom bar is the original flat X-style bar from theme.css (owner prefers it) ── */
+@media (max-width: 700px) {
+  .app { padding: 0; gap: 0; }
+  .sidebar { display: none; }
+  .main { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+  .stage-bg { grid-area: auto; position: absolute; inset: 0; border: 0; border-radius: 0; box-shadow: none; background: #060608; }
+  .stage-bg::after { content: ''; position: absolute; inset: 0; background: rgba(6,6,8,.5); } /* quieter field behind phone text */
+  .topbar { height: calc(44px + var(--sat)); background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; padding-left: calc(16px + var(--sal)); }
+  .page { padding: 20px calc(16px + var(--sar)) 24px calc(16px + var(--sal)); }
+  .page-head { margin-bottom: 20px; padding-bottom: 20px; align-items: stretch; }
+  .page-title { font-size: clamp(36px, 11.5vw, 52px); }
+  .page-kicker { margin-bottom: 14px; }
+
+}
+
+@media (hover: hover) {
+  .nav-item:hover:not(:active) { box-shadow: var(--key-hi); color: #fff; background: var(--key-face); transform: translateY(-1px); }
+  .nav-item:hover .nav-icon { color: #fff; }
+  .recent-item:hover { background: rgba(255,255,255,.05); box-shadow: none; transform: none; color: #fff; }
+}

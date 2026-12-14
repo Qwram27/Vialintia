@@ -1,11 +1,20 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/geist-mono'
 import './styles/theme.css'
+import './styles/skin/tokens.css'
+import './styles/skin/surfaces.css'
+import './styles/skin/shell.css'
+import './styles/skin/controls.css'
+import './styles/skin/tables.css'
+import './styles/skin/views.css'
+import './styles/skin/motion.css'
 import { installPlatform, isWeb } from './platform'
 import { flushAll } from './store/store'
+import { installFx } from './lib/fx'
 import { App } from './App'
 
 installPlatform()
+installFx()
 
 if (isWeb) {
   document.documentElement.classList.add('is-web')

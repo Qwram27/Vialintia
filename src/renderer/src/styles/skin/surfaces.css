@@ -1,0 +1,110 @@
+/* ─────────────────────────────────────────────────────────────
+   skin 3 · surfaces — cards, index cards, overlays, menus, sheets
+   ───────────────────────────────────────────────────────────── */
+
+/* cards: opaque ink, gradient hairline, viewfinder marks in two corners */
+.card {
+  --ms: 7px; --mk: .22;
+  --marks:
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) 8px 8px / var(--ms) 1px no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) 8px 8px / 1px var(--ms) no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) right 8px bottom 8px / var(--ms) 1px no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) right 8px bottom 8px / 1px var(--ms) no-repeat;
+  border: 1px solid transparent;
+  background: var(--marks), var(--ink) padding-box, var(--hair) border-box;
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--r-lg);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  transition: --ms .5s var(--ease-out), --mk .5s var(--ease-out), box-shadow .35s var(--ease-out), transform .45s var(--ease-out);
+}
+.card-pad { padding: 22px 24px; }
+.card-title { font-size: 10px; letter-spacing: .28em; color: var(--text); }
+.card-title small { color: var(--faint); }
+.empty { color: var(--muted); }
+.empty .mark { color: var(--faint); font-weight: 100; }
+
+/* ── index cards (dashboard): a paper stack behind, a folder tab on top ── */
+.fcard {
+  min-height: 236px; padding: 22px 22px 18px; overflow: visible;
+  box-shadow:
+    0 6px 0 -2px #070709, 0 6px 0 -1px rgba(255,255,255,.075),
+    0 12px 0 -5px #050507, 0 12px 0 -4px rgba(255,255,255,.045),
+    0 26px 34px -16px rgba(0,0,0,.95);
+}
+.fcard .fcard-top .code { /* the season code is the tab that sticks out of the card */
+  position: absolute; top: -13px; right: 22px; height: 14px; display: flex; align-items: center; padding: 0 14px;
+  font-size: 8.5px; letter-spacing: .24em; color: var(--text-2); opacity: 1;
+  background: linear-gradient(180deg, #202025, #141417);
+  border-radius: 7px 7px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 1px 0 0 rgba(255,255,255,.06), inset -1px 0 0 rgba(255,255,255,.06);
+}
+.fcard:hover .fcard-top .code { opacity: 1; color: #fff; }
+.fcard-top { justify-content: flex-start; }
+.fcard-no { font-size: 56px; font-weight: 100; letter-spacing: -.08em; line-height: .86; color: var(--text); }
+.fcard-name { font-size: 14px; letter-spacing: .1em; margin-top: 10px; }
+.fcard-meta { letter-spacing: .14em; }
+.fcard-foot { letter-spacing: .12em; }
+.fcard .tag { background: transparent; }
+.fcard-actions { top: 14px; }
+.fcard-actions .btn { background: rgba(0,0,0,.55); box-shadow: none; }
+.notebar { height: 3px; background: rgba(255,255,255,.07); border-radius: 0; gap: 2px; }
+.notebar > div { border-radius: 0; }
+
+/* hover (desktop): the card lifts and turns a few degrees towards the pointer (class set by fx.ts),
+   the marks open and the pointer lights the hairline. Resting state is transform: none. */
+@media (hover: hover) {
+  .fcard:hover { transform: none; } /* the old flat lift: only the tilt (script-driven, effects on) moves a card */
+  .fcard.tilt {
+    --ms: 16px; --mk: .6;
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+    transform-style: preserve-3d;
+    transition: --ms .4s var(--ease-out), --mk .4s var(--ease-out), box-shadow .3s, transform .12s linear;
+    background:
+      var(--marks),
+      var(--ink-hi) padding-box,
+      radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.85), rgba(255,255,255,0) 72%) border-box,
+      var(--hair-hi) border-box;
+  }
+  .fcard.tilt .fcard-no { transform: translateZ(34px); }
+  .fcard.tilt .fcard-name { transform: translateZ(18px); }
+  .fcard.tilt .code { transform: translateZ(10px); }
+}
+.fcard:active { transform: perspective(700px) rotateX(3deg) scale(.985); transition-duration: .08s; }
+
+/* ── overlays ── */
+.overlay { background: rgba(0,0,0,.62); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.modal, .picker-pop, .cpop, .ctx-menu, .toast {
+  background: rgba(10,10,13,.84);
+  -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.11), inset 0 1px 0 rgba(255,255,255,.2), 0 40px 80px -24px rgba(0,0,0,.95), 0 10px 24px -12px rgba(0,0,0,.8);
+}
+.modal { border-radius: 14px; }
+.modal h3 { letter-spacing: .24em; color: var(--text); }
+.picker-pop, .cpop { border-radius: 12px; }
+.picker-opt { border-radius: 7px; }
+.picker-opt.hl { background: rgba(255,255,255,.1); }
+.ctx-menu { border-radius: 11px; }
+.ctx-item { border-radius: 6px; transition: background .12s; }
+.ctx-item:hover:not(:disabled), .ctx-item:focus-visible { background: rgba(255,255,255,.1); }
+.toast { border-radius: 9px; letter-spacing: .12em; color: var(--text); }
+
+/* phone bottom sheet: opaque ink with a hairline top (a full-width blur is the costliest thing on iOS) */
+.sheet, .sheet-wrap > .drawer {
+  background: linear-gradient(180deg, #141418, #09090b);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-radius: 18px 18px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 -30px 70px rgba(0,0,0,.75);
+}
+.sheet-grab { background: rgba(255,255,255,.24); }
+
+/* labels dialog on phones is a full-screen page (iOS safe areas): opaque, no veil, no ring */
+@media (max-width: 700px) {
+  .lbl-overlay { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lbl-modal { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-radius: 0; }
+}
+
+.divider { background: var(--line-soft); }
+.insp-sec { border-bottom-color: var(--line-soft); }
+.stat-row .k { letter-spacing: .14em; }
+.accord-box { border-color: var(--line); background: rgba(255,255,255,.02); border-radius: 9px; }
+.ifra-summary { border-radius: 8px; }
+.progress-track > div { background: #fff; }
