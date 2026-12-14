@@ -1,0 +1,103 @@
+/* ─────────────────────────────────────────────────────────────
+   skin 2 · controls — buttons, fields, segmented, chips, badges
+   (sizes for phones stay in theme.css; only look + feel here)
+   ───────────────────────────────────────────────────────────── */
+
+/* ── buttons ── */
+.btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: var(--ctl); letter-spacing: .15em;
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+  transition: background .25s var(--ease-out), border-color .25s var(--ease-out), color .2s, transform .35s var(--spring), opacity .2s;
+}
+.btn:hover { background: linear-gradient(180deg, rgba(255,255,255,.115), rgba(255,255,255,.04)); border-color: rgba(255,255,255,.26); }
+.btn:active { transform: scale(.97); transition-duration: .08s; }
+.btn:disabled { opacity: .32; }
+.btn svg { transition: transform .4s var(--spring); }
+.btn:not(:disabled):hover svg { transform: translateY(-1px); }
+.btn-icon:not(:disabled):hover svg { transform: scale(1.08); }
+
+.btn-primary {
+  background: var(--fill); border-color: var(--fill-line); color: var(--fill-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+}
+.btn-primary:hover { background: var(--fill-hi); border-color: rgba(255,255,255,.62); }
+/* one light sweep across the primary button on hover — a surface effect, not a glow */
+.btn-primary::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.2) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.btn-primary:hover::after { animation: sheen .85s var(--ease-out); }
+@media (hover: none) { .btn-primary:hover::after { animation: none; } }
+
+.btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+.btn-ghost:hover { background: rgba(255,255,255,.06); border-color: transparent; color: var(--text); }
+.btn-danger:hover { color: #fff; background: rgba(255,255,255,.12); }
+.btn-sm { letter-spacing: .14em; }
+
+/* ── fields ── */
+.input, .select, .textarea {
+  border-radius: var(--ctl);
+  border: 1px solid var(--line);
+  background-color: rgba(255,255,255,.03);
+  box-shadow: inset 0 1px 0 rgba(0,0,0,.4);
+  transition: border-color .2s, background-color .25s, box-shadow .3s var(--ease-out);
+}
+.input:hover, .select:hover, .textarea:hover { border-color: var(--line-2); }
+.input:focus, .select:focus, .textarea:focus, .cell-input:focus {
+  border-color: rgba(255,255,255,.42); background-color: rgba(255,255,255,.05);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.75); /* a lit underline instead of a halo */
+}
+.input::placeholder, .textarea::placeholder { color: var(--faint); }
+.field > label, .label { letter-spacing: .22em; color: var(--muted); }
+.search .input { border-radius: var(--ctl); }
+.search svg { transition: color .2s; }
+.search:focus-within svg { color: var(--text); }
+.cell-input { border-radius: 5px; }
+.cell-input:hover { border-color: var(--line-2); }
+.suffix > span { color: var(--faint); }
+input[type=checkbox] { accent-color: #fff; }
+
+/* ── segmented control: black thumb with a light hairline, springs between options ── */
+.seg { border-radius: 8px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1px 0 rgba(0,0,0,.35); }
+.seg button, .seg-thumb { border-radius: 6px; }
+.seg-thumb { background: var(--fill); box-shadow: inset 0 0 0 1px var(--fill-line), inset 0 1px 0 rgba(255,255,255,.1), 0 4px 10px -4px rgba(0,0,0,.8); }
+.seg button { letter-spacing: .14em; transition: color .25s; }
+.seg button.on, .seg button.on:hover { color: var(--fill-ink); }
+
+/* version / folder chips */
+.vchip { border-radius: 6px; letter-spacing: .15em; background: rgba(255,255,255,.025); transition: background .25s, color .2s, border-color .25s, transform .35s var(--spring); }
+.vchip:hover { border-color: var(--line-2); color: var(--text); }
+.vchip:active { transform: scale(.96); }
+.vchip.on { background: var(--fill); border-color: var(--fill-line); color: var(--fill-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+
+.tag, .chip { border-radius: 5px; border-color: var(--line); background: rgba(255,255,255,.02); }
+.kbd { border-radius: 4px; border-color: var(--line-2); background: rgba(255,255,255,.03); color: var(--text-2); }
+.count { color: var(--faint); }
+
+/* status words */
+.status::before { width: 5px; height: 5px; }
+.status-testing { color: #c9c9cd; }
+.status-final { color: #fff; }
+
+/* IFRA badges: brighter = more urgent, always with a glyph */
+.ifra { border-radius: 4px; letter-spacing: .14em; }
+.ifra-ok { color: var(--ok); border-color: rgba(255,255,255,.07); }
+.ifra-near { color: #e2e2e4; border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.07); }
+.ifra-over { color: #000; background: #f4f4f5; border-color: #fff; font-weight: 700; box-shadow: none; }
+
+/* note marker: a hairline label with the note's own colour as a square */
+.note-pill {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; padding: 2px 7px 2px 6px;
+  background: rgba(255,255,255,.03); color: var(--text-2); font-weight: 500; letter-spacing: .16em;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.note-pill::before { content: ''; width: 6px; height: 6px; border-radius: 1px; background: var(--nc, var(--muted)); flex: none; }
+
+/* sliders: hairline track, square thumb */
+input[type=range]::-webkit-slider-thumb { border-radius: 4px; box-shadow: none; }
+
+/* tags / notes progress micro-states */
+.tab-alert { border-radius: 3px; background: #fff; color: #000; }

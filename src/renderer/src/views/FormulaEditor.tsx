@@ -780,7 +780,7 @@ function Composition({
                   </td>
                   <td className="l">
                     {m && (
-                      <span className="note-pill" style={{ background: settings.noteColors[m.note], color: inkOn(settings.noteColors[m.note]) }}>
+                      <span className="note-pill" style={{ ['--nc' as string]: settings.noteColors[m.note] }}>
                         {NOTE_LABELS[m.note]}
                       </span>
                     )}

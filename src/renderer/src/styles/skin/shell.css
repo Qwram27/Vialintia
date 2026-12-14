@@ -1,0 +1,66 @@
+/* ─────────────────────────────────────────────────────────────
+   skin 2 · shell — sidebar, top bar, page heads, tab bar
+   ───────────────────────────────────────────────────────────── */
+
+/* ── sidebar ── */
+.sidebar {
+  background: linear-gradient(180deg, rgba(10,10,12,.96), rgba(6,6,8,.96));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-right: 1px solid var(--line-soft);
+}
+.sidebar::after { /* a fine rule that fades out downwards */
+  content: ''; position: absolute; top: 0; right: -1px; bottom: 0; width: 1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.04) 45%, transparent);
+}
+.brand-name { letter-spacing: .46em; }
+.brand-sub { color: var(--faint); }
+.brand-rule { background: linear-gradient(90deg, var(--line-2), transparent); }
+.nav-item { border-radius: 6px; padding: 8px 11px; letter-spacing: .14em; }
+.nav-item::before { /* the current section: a bar that grows from the middle */
+  content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; background: #fff;
+  transform: scaleY(0); opacity: 0; transition: transform .45s var(--spring), opacity .25s;
+}
+.nav-item.active::before { transform: scaleY(1); opacity: 1; }
+.nav-item:hover { background: rgba(255,255,255,.04); }
+.nav-item.active { background: linear-gradient(90deg, rgba(255,255,255,.085), rgba(255,255,255,.02)); }
+.nav-item .nav-icon { transition: color .25s, transform .45s var(--spring); }
+.nav-item:hover .nav-icon { transform: translateX(2px); }
+.nav-item.active .nav-icon { color: #fff; }
+.recent-item { letter-spacing: .06em; }
+.recent-item .idx { color: var(--faint); }
+.recent-item.active .idx { color: var(--text-2); }
+.sidebar-foot { border-top: 1px solid var(--line-soft); }
+
+/* ── top bar: solid on phones (iOS), a gentle veil on desktop ── */
+.topbar { background: rgba(4,4,5,.55); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.topbar.scrolled { border-bottom-color: var(--line); }
+@media (max-width: 700px) {
+  .topbar { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.crumb .cur { color: var(--text); }
+.savestate i { transition: background .3s, transform .4s var(--spring); }
+.savestate.saved i { transform: scale(1.15); }
+
+/* ── page heads ── */
+.page-head { border-bottom: 1px solid var(--line-soft); position: relative; }
+.page-head::after { /* the rule gets a short bright segment, like a scale marker */
+  content: ''; position: absolute; left: 0; bottom: -1px; width: 56px; height: 1px; background: rgba(255,255,255,.6);
+}
+.page-title {
+  font-weight: 200; letter-spacing: -.06em;
+  background: linear-gradient(180deg, #ffffff 25%, #8f8f95 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.page-kicker { letter-spacing: .3em; color: var(--muted); }
+.page-kicker::before { width: 22px; background: linear-gradient(90deg, #fff, rgba(255,255,255,.1)); }
+.page-sub { letter-spacing: .1em; color: var(--muted); }
+.title-input { font-weight: 200; letter-spacing: -.055em; caret-color: #fff; }
+
+/* ── phone tab bar (X-style kept): hairline on top, active label expands ── */
+@media (max-width: 700px) {
+  .tabbar { background: #000; box-shadow: 0 -1px 0 rgba(255,255,255,.09); }
+  .tab-item { color: var(--muted); }
+  .tab-item.active { color: #fff; }
+  .tab-item::after { background: #fff; }
+}
