@@ -9,7 +9,7 @@ Offline fine-fragrance formulation app (Electron + React + TypeScript, electron-
 
 ## Design rules (agreed with the owner — keep them)
 - Look: raw monochrome **archive** style (Raf Simons / Apple / Stoic journal app). Black, white, greys, hairlines, catalogue numbering `N°001`, season codes, uppercase tracked labels. Font **Geist Mono** everywhere.
-- Light **liquid glass**: translucent blurred surfaces with a bright top edge over a faint cool ambient glow (see end of `src/renderer/src/styles/theme.css`).
+- Surfaces (skin 2): **opaque ink cards with a gradient hairline and corner marks, no backdrop blur**; a faint drafting grid + cool ambient light behind. Blur only on fixed chrome (see the Skin 2 bullet and the Styles section). The older "liquid glass" (translucent blurred cards) is gone — don't bring it back.
 - Controls are **squarish** (≈7px radius, like the "+ tag" field) — no pill buttons.
 - **Never warm colours**: no yellow, orange, red anywhere. IFRA/status use brighter greys = more urgent, always with a glyph (✓ ◐ !).
 - Single sanctioned accent: neon green `--saved` = `rgb(0,255,0)` — only for the top-bar save status (green = saved, white/grey = saving / not saved). Don't reuse it elsewhere.

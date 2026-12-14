@@ -60,7 +60,6 @@
 .color-item { border-radius: 8px; background: rgba(255,255,255,.02); }
 .swatch-btn { border-radius: 4px; }
 .swatches button { border-radius: 4px; }
-.data-actions .btn { height: 36px; }
 
 /* ── assemble: the tick-off list ── */
 .asm-step {
@@ -92,7 +91,6 @@
 .ntile-sym { font-weight: 400; }
 
 /* ── phone: sheets and collapsibles ── */
-.m-block-head .chev { transition: transform .3s var(--spring); }
 .m-block-head .t { letter-spacing: .26em; }
 .m-sheet-stats { border-radius: 8px; background: rgba(255,255,255,.07); }
 .m-sheet-stats > div { background: #0d0d10; }
@@ -111,9 +109,12 @@
 .readout-cell.alert .v i { color: #000; background: #f4f4f5; padding: 1px 5px; border-radius: 3px; }
 .readout-cell .k { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
 @media (max-width: 700px) {
-  .readout-cell { padding: 12px 10px 11px; gap: 6px; }
-  .readout-cell .v { font-size: 21px; }
-  .readout-cell .k { font-size: 7.5px; letter-spacing: .12em; }
+  /* 2 x 2 so the labels keep the app's usual 9px */
+  .readout { grid-template-columns: 1fr 1fr; }
+  .readout-cell { padding: 13px 14px 12px; gap: 6px; }
+  .readout-cell:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+  .readout-cell:nth-child(odd) { border-left: 0; }
+  .readout-cell .v { font-size: 24px; }
 }
 
 /* card: note split as numbers under the bar */
