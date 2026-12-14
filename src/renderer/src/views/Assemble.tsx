@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Letters } from '@/components/Letters'
 import type { Assembly, Formula, Material } from '@shared/types'
 import { currentVersion, familyById, useAccordIndex, useMaterialMap, useStore } from '@/store/store'
 import { confirmDialog, navigate, toast } from '@/store/ui'
@@ -158,7 +159,9 @@ export function Assemble({ id }: { id: string }) {
         <div className="page-kicker">
           {concLabel(formula)} · {labels.get(draft?.versionId ?? version.id)} · Assemble
         </div>
-        <h1 className="page-title">{formula.name}</h1>
+        <h1 className="page-title">
+          <Letters text={formula.name} />
+        </h1>
         <div className="page-sub">
           {drops ? `Counting drops · 1 drop ≈ ${String(dropG)} g · set in Settings` : `Balance step ${String(step)} g · set in Settings`}
         </div>

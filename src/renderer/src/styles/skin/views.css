@@ -15,7 +15,7 @@
   background:
     linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)) 0 0 / 100% 1px no-repeat,
     linear-gradient(180deg, #0d0d10, #07070a);
-  clip-path: polygon(0 100%, 11px 0, calc(100% - 11px) 0, 100% 100%);
+  clip-path: polygon(0 100%, 14px 0, 100% 0, calc(100% - 14px) 100%);
   transition: height .3s var(--spring), color .2s, background .2s;
 }
 .pane-head .seg-block button { flex: 1 1 0; }

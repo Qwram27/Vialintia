@@ -1,14 +1,19 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { useSaveState, useStore } from '@/store/store'
-import { navigate, useRoute, type Route } from '@/store/ui'
+import { navigate, routeKey, useRoute, type Route } from '@/store/ui'
+import { Stage } from '@/components/Stage'
 import { concLabel } from '@/lib/archive'
 import { Dashboard } from '@/views/Dashboard'
 import { FormulaEditor } from '@/views/FormulaEditor'
 // the first screens load with the app; the rest are fetched when you open them
-const Assemble = lazy(() => import('@/views/Assemble').then((m) => ({ default: m.Assemble })))
-const Library = lazy(() => import('@/views/Library').then((m) => ({ default: m.Library })))
-const Compare = lazy(() => import('@/views/Compare').then((m) => ({ default: m.Compare })))
-const SettingsView = lazy(() => import('@/views/Settings').then((m) => ({ default: m.SettingsView })))
+const loadAssemble = () => import('@/views/Assemble')
+const loadLibrary = () => import('@/views/Library')
+const loadCompare = () => import('@/views/Compare')
+const loadSettings = () => import('@/views/Settings')
+const Assemble = lazy(() => loadAssemble().then((m) => ({ default: m.Assemble })))
+const Library = lazy(() => loadLibrary().then((m) => ({ default: m.Library })))
+const Compare = lazy(() => loadCompare().then((m) => ({ default: m.Compare })))
+const SettingsView = lazy(() => loadSettings().then((m) => ({ default: m.SettingsView })))
 import { ConfirmHost, ContextMenuHost, ProgressHost, ToastHost } from '@/components/Overlays'
 import { useIsMobile } from '@/lib/useMobile'
 import { APP_VERSION } from '@shared/version'
@@ -33,6 +38,9 @@ export function App() {
 
   useEffect(() => {
     init()
+    // fetch the other views quietly once the first one is up, so a transition never waits for a chunk
+    const t = setTimeout(() => [loadLibrary, loadCompare, loadSettings, loadAssemble].forEach((l) => l()), 1200)
+    return () => clearTimeout(t)
   }, [init])
 
   useEffect(() => {
@@ -126,7 +134,8 @@ export function App() {
       )}
       {/* Phones: top bar sits outside the scroll container (a sticky bar inside it renders soft on iOS). */}
       {mobile && <TopBar route={route} scrolled={scrolled} />}
-      <main className="main" ref={mainRef} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
+      <Stage />
+      <main className="main" data-route={routeKey(route)} ref={mainRef} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
         {!mobile && <TopBar route={route} scrolled={scrolled} />}
         {route.name === 'dashboard' && <Dashboard />}
         {route.name === 'formula' && <FormulaEditor key={route.id} id={route.id} />}
