@@ -1,0 +1,102 @@
+/* ─────────────────────────────────────────────────────────────
+   VIALINTIA — skin 2 · tokens, base, background
+   Instrument-panel mono: ink-black, hairline-gradient edges, a faint
+   drafting grid. Loaded after theme.css (layout + iOS fixes), which it
+   re-skins; only visual properties live here.
+   Motion: transform + opacity only. No glows, no warm hues.
+   ───────────────────────────────────────────────────────────── */
+
+/* animatable custom properties (corner marks) — older engines simply skip the animation */
+@property --ms { syntax: '<length>'; inherits: false; initial-value: 7px; }
+@property --mk { syntax: '<number>'; inherits: false; initial-value: .2; }
+
+:root {
+  --bg: #040405;
+  --bg-2: #08080a;
+  --panel: #0d0d10;
+  --panel-2: #131316;
+  --panel-3: #1b1b1f;
+  --raise: #232328;
+
+  --line: rgba(255, 255, 255, .10);
+  --line-2: rgba(255, 255, 255, .18);
+  --line-soft: rgba(255, 255, 255, .06);
+
+  --text: #f1f1f2;
+  --text-2: #b6b6ba;
+  --muted: #86868c;
+  --faint: #56565c;
+
+  --r-lg: 10px;
+  --ctl: 7px;
+  --radius: 10px;
+  --radius-sm: 7px;
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
+  --spring: cubic-bezier(.32, .72, 0, 1);
+
+  /* every surface: an opaque ink gradient inside, a gradient hairline around */
+  --ink: linear-gradient(180deg, #111114 0%, #0c0c0f 100%);
+  --ink-hi: linear-gradient(180deg, #17171b 0%, #0f0f12 100%);
+  --hair: linear-gradient(145deg, rgba(255,255,255,.27) 0%, rgba(255,255,255,.07) 34%, rgba(255,255,255,.045) 66%, rgba(255,255,255,.16) 100%);
+  --hair-hi: linear-gradient(145deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.14) 36%, rgba(255,255,255,.08) 66%, rgba(255,255,255,.34) 100%);
+
+  --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 28px 60px -20px rgba(0,0,0,.85), 0 8px 18px -10px rgba(0,0,0,.7);
+  --shadow-sm: 0 14px 30px -14px rgba(0,0,0,.8);
+
+  /* primary / selected = black with a light hairline (owner) */
+  --fill: #000;
+  --fill-hi: #0b0b0d;
+  --fill-ink: #f1f1f2;
+  --fill-line: rgba(255, 255, 255, .3);
+
+  --focus: rgba(255, 255, 255, .22);
+  --accent-glow: transparent;
+}
+
+html, body { background: var(--bg); }
+body {
+  font-size: 12.5px;
+  letter-spacing: -.004em;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: 'zero' 1, 'calt' 1;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: #fff; color: #000; }
+:focus { outline: none; }
+:focus-visible { outline: 1px solid rgba(255,255,255,.75); outline-offset: 2px; border-radius: 3px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+.btn:focus-visible, .vchip:focus-visible, .nav-item:focus-visible, .tab-item:focus-visible { outline-offset: 3px; }
+
+/* scrollbars: hairline, only really visible on hover */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.14) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; transition: background .2s; }
+:hover::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.36); background-clip: padding-box; }
+
+/* ── background: ink + a drafting grid that fades out from the top-right ── */
+.app {
+  background:
+    radial-gradient(900px 560px at 92% -8%, rgba(158,172,196,.085), transparent 62%),
+    radial-gradient(760px 520px at -6% 108%, rgba(150,170,166,.055), transparent 62%),
+    var(--bg);
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.034) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.034) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 78% 0%, #000 0%, rgba(0,0,0,.35) 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 78% 0%, #000 0%, rgba(0,0,0,.35) 55%, transparent 100%);
+}
+/* printed-archive grain, a touch quieter than before */
+body::after { opacity: .038; contain: strict; }
+
+@media (max-width: 700px) {
+  body::before { opacity: .7; }
+  body::after { display: none; } /* a full-screen overlay costs scroll smoothness on phones */
+}

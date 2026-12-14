@@ -1,0 +1,81 @@
+/* ─────────────────────────────────────────────────────────────
+   skin 2 · surfaces — cards, panes, overlays, menus, sheets, toasts
+   ───────────────────────────────────────────────────────────── */
+
+/* ── cards: opaque ink, gradient hairline, viewfinder marks in two corners ── */
+.card, .metrics {
+  --ms: 7px;
+  --mk: .2;
+  --marks:
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) 7px 7px / var(--ms) 1px no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) 7px 7px / 1px var(--ms) no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) right 7px bottom 7px / var(--ms) 1px no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) right 7px bottom 7px / 1px var(--ms) no-repeat;
+  border: 1px solid transparent;
+  background: var(--marks), var(--ink) padding-box, var(--hair) border-box;
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--r-lg);
+  -webkit-backdrop-filter: none; backdrop-filter: none; /* blurred scrolling cards are costly on phones */
+  transition: --ms .5s var(--ease-out), --mk .5s var(--ease-out), box-shadow .35s var(--ease-out), transform .5s var(--spring);
+}
+.card-pad { padding: 20px 22px; }
+.card-title { font-size: 9.5px; letter-spacing: .26em; color: var(--text-2); }
+.card-title small { color: var(--faint); }
+
+/* formula cards on the dashboard: lift, marks open up, the pointer lights the hairline only */
+.fcard { min-height: 200px; }
+.fcard:hover {
+  --ms: 15px; --mk: .6;
+  transform: translateY(-2px);
+  background:
+    var(--marks),
+    var(--ink-hi) padding-box,
+    radial-gradient(170px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.8), rgba(255,255,255,0) 72%) border-box,
+    var(--hair-hi) border-box;
+  box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 30px 50px -22px rgba(0,0,0,.9);
+}
+.fcard:active { transform: translateY(0) scale(.99); }
+@media (hover: none) { .fcard:hover { transform: none; } }
+.fcard-no { font-weight: 200; letter-spacing: -.07em; color: var(--text); }
+.fcard-name { letter-spacing: .08em; }
+.notebar { height: 2px; background: rgba(255,255,255,.07); border-radius: 0; gap: 1px; }
+.notebar > div { border-radius: 0; }
+
+/* panes in the editor: the head is a quiet rule, not a second surface */
+.pane-head { border-bottom: 1px solid var(--line-soft); background: linear-gradient(180deg, rgba(255,255,255,.025), transparent); }
+.empty { color: var(--muted); }
+.empty .mark { color: var(--faint); font-weight: 100; }
+
+/* ── overlays ── */
+.overlay { background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.modal, .picker-pop, .cpop, .ctx-menu, .toast {
+  background: rgba(14,14,17,.8);
+  -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.11), inset 0 1px 0 rgba(255,255,255,.2), 0 40px 80px -24px rgba(0,0,0,.95), 0 10px 24px -12px rgba(0,0,0,.8);
+}
+.modal { border-radius: 12px; }
+.modal h3 { letter-spacing: .22em; color: var(--text); }
+.picker-pop, .cpop { border-radius: 10px; }
+.picker-opt { border-radius: 6px; }
+.picker-opt.hl { background: rgba(255,255,255,.1); }
+.ctx-menu { border-radius: 9px; }
+.ctx-item { border-radius: 5px; transition: background .12s; }
+.ctx-item:hover:not(:disabled), .ctx-item:focus-visible { background: rgba(255,255,255,.1); }
+.toast { border-radius: 8px; letter-spacing: .12em; color: var(--text); }
+
+/* bottom sheet (phone): opaque ink — a full-width blur is the most expensive thing on iOS */
+.sheet, .sheet-wrap > .drawer {
+  background: linear-gradient(180deg, #131316, #0c0c0f);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-radius: 14px 14px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 -30px 70px rgba(0,0,0,.7);
+}
+.sheet-grab { background: rgba(255,255,255,.22); }
+
+/* ── dividers & small structure ── */
+.divider { background: var(--line-soft); }
+.insp-sec { border-bottom-color: var(--line-soft); }
+.stat-row .k, .metric .k { letter-spacing: .14em; }
+.accord-box { border-color: var(--line); background: rgba(255,255,255,.02); }
+.ifra-summary { border-radius: 7px; }
+.progress-track > div { background: #fff; }
