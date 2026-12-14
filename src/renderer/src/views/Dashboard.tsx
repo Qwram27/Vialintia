@@ -115,6 +115,13 @@ export function Dashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formulas, materials, settings, accords, q, status, sort, activeFolder])
 
+  // readouts above the list: the whole archive, not the filtered view
+  const readout = useMemo(() => {
+    let flags = 0
+    for (const f of formulas) if (computeFormula(f, currentVersion(f).rows, materials, settings, accords).ifra.worst === 'over') flags++
+    return { total: formulas.length, testing: formulas.filter((f) => f.status === 'testing').length, flags }
+  }, [formulas, materials, settings, accords])
+
   const remove = async (f: Formula) => {
     if (await confirmDialog('Delete formula', `“${f.name}” and all its versions and notes will be removed.`)) {
       deleteFormula(f.id)
@@ -201,10 +208,10 @@ export function Dashboard() {
       <div className="page-head">
         <div>
           <div className="page-kicker">Archive · AV27</div>
-          <h1 className="page-title">Formulas</h1>
-          <div className="page-sub">
-            {String(formulas.length).padStart(3, '0')} entries · {materials.size} materials
-          </div>
+          <h1 className="page-title">
+            Formulas<sup>{String(formulas.length).padStart(2, '0')}</sup>
+          </h1>
+          {formulas.length === 0 && <div className="page-sub">000 entries · {materials.size} materials</div>}
         </div>
         <div className="btn-group">
           <button className="btn" onClick={importFormula} title="Import a formula (.json from Vialintia or a formula .csv)">
@@ -215,6 +222,27 @@ export function Dashboard() {
           </button>
         </div>
       </div>
+
+      {formulas.length > 0 && (
+        <div className="readout" role="group" aria-label="Archive summary">
+          {(
+            [
+              ['Formulas', readout.total, ''],
+              ['In testing', readout.testing, ''],
+              ['Materials', materials.size, ''],
+              ['IFRA flags', readout.flags, readout.flags ? '!' : '✓']
+            ] as const
+          ).map(([k, v, g]) => (
+            <div key={k} className={`readout-cell${k === 'IFRA flags' && v ? ' alert' : ''}`}>
+              <span className="v">
+                {String(v).padStart(k === 'Materials' ? 3 : 2, '0')}
+                {g && <i>{g}</i>}
+              </span>
+              <span className="k">{k}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {formulas.length === 0 ? (
         <div className="card empty">
@@ -408,6 +436,17 @@ export function Dashboard() {
                   <span className="faint">{shortDate(f.updatedAt)}</span>
                 </div>
                 <NoteBar byNote={calc.byNote} settings={settings} />
+                <div className="fcard-spec">
+                  {(['top', 'heart', 'base'] as const).map((n) => {
+                    const t = calc.byNote.top + calc.byNote.heart + calc.byNote.base
+                    return (
+                      <span key={n}>
+                        <i style={{ background: settings.noteColors[n] }} />
+                        {n === 'top' ? 'Top' : n === 'heart' ? 'Heart' : 'Base'} <b>{t > 0 ? Math.round((calc.byNote[n] / t) * 100) : 0}</b>
+                      </span>
+                    )
+                  })}
+                </div>
               </div>
             ))}
             {list.length === 0 && <div className="muted">No entries match.</div>}

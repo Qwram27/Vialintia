@@ -164,6 +164,7 @@ export function EvolutionChart({ rows, settings }: { rows: RowCalc[]; settings: 
   return (
     <div style={{ position: 'relative' }}>
       <svg
+        className="evo"
         width="100%"
         viewBox={`0 0 ${W} ${H}`}
         role="img"

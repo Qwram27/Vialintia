@@ -29,8 +29,49 @@ export function parseHash(hash: string): Route {
   }
 }
 
+/** Stable key of a route (also written to `.main[data-route]` so a transition knows when the new view is in). */
+export const routeKey = (r: Route) => r.name + ('id' in r ? `:${r.id}` : '')
+
+// where the last press happened: the next view opens as a circle growing from there
+let lastPress = { x: 0.5, y: 0.5, abs: false }
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', (e) => (lastPress = { x: e.clientX, y: e.clientY, abs: true }), { capture: true, passive: true })
+}
+
+type VtDoc = Document & { startViewTransition?: (cb: () => Promise<void> | void) => { finished: Promise<void> } }
+
+/** Go to a route. With View Transitions (Chrome, Safari 18+) and effects on, the new view opens as a circle from the pointer. */
 export function navigate(path: string) {
-  location.hash = path.startsWith('#') ? path : `#${path}`
+  const target = path.startsWith('#') ? path : `#${path}`
+  if (location.hash === target) return
+  const doc = document as VtDoc
+  const root = document.documentElement
+  const calm = root.classList.contains('no-fx') || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!doc.startViewTransition || calm) {
+    location.hash = target
+    return
+  }
+  root.style.setProperty('--vt-x', lastPress.abs ? `${lastPress.x}px` : '50%')
+  root.style.setProperty('--vt-y', lastPress.abs ? `${lastPress.y}px` : '50%')
+  const want = routeKey(parseHash(target))
+  root.classList.add('vt-active')
+  const t = doc.startViewTransition(
+    () =>
+      new Promise<void>((resolve) => {
+        location.hash = target
+        const t0 = performance.now()
+        const poll = () => {
+          const main = document.querySelector('.main') as HTMLElement | null
+          if ((main?.dataset.route === want && main.querySelector('.page')) || performance.now() - t0 > 900) return resolve()
+          setTimeout(poll, 12)
+        }
+        setTimeout(poll, 12)
+      })
+  )
+  const clean = () => {
+    root.classList.remove('vt-active')
+  }
+  t.finished.then(clean, clean)
 }
 
 export function useRoute(): Route {

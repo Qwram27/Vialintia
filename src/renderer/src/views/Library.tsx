@@ -253,7 +253,7 @@ export function Library() {
                       <td className="l muted small">{m.cas ?? ''}</td>
                       <td className="l">{f.name}</td>
                       <td className="l">
-                        <span className="note-pill" style={{ background: settings.noteColors[m.note], color: inkOn(settings.noteColors[m.note]) }}>
+                        <span className="note-pill" style={{ ['--nc' as string]: settings.noteColors[m.note] }}>
                           {NOTE_LABELS[m.note]}
                         </span>
                       </td>
