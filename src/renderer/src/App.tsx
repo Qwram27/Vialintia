@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { useSaveState, useStore } from '@/store/store'
 import { navigate, useRoute, type Route } from '@/store/ui'
 import { concLabel } from '@/lib/archive'
 import { Dashboard } from '@/views/Dashboard'
 import { FormulaEditor } from '@/views/FormulaEditor'
-import { Assemble } from '@/views/Assemble'
-import { Library } from '@/views/Library'
-import { Compare } from '@/views/Compare'
-import { SettingsView } from '@/views/Settings'
+// the first screens load with the app; the rest are fetched when you open them
+const Assemble = lazy(() => import('@/views/Assemble').then((m) => ({ default: m.Assemble })))
+const Library = lazy(() => import('@/views/Library').then((m) => ({ default: m.Library })))
+const Compare = lazy(() => import('@/views/Compare').then((m) => ({ default: m.Compare })))
+const SettingsView = lazy(() => import('@/views/Settings').then((m) => ({ default: m.SettingsView })))
 import { ConfirmHost, ContextMenuHost, ProgressHost, ToastHost } from '@/components/Overlays'
 import { useIsMobile } from '@/lib/useMobile'
 import { APP_VERSION } from '@shared/version'
@@ -129,10 +130,12 @@ export function App() {
         {!mobile && <TopBar route={route} scrolled={scrolled} />}
         {route.name === 'dashboard' && <Dashboard />}
         {route.name === 'formula' && <FormulaEditor key={route.id} id={route.id} />}
-        {route.name === 'assemble' && <Assemble key={route.id} id={route.id} />}
-        {route.name === 'library' && <Library />}
-        {route.name === 'compare' && <Compare a={route.a} b={route.b} />}
-        {route.name === 'settings' && <SettingsView />}
+        <Suspense fallback={null}>
+          {route.name === 'assemble' && <Assemble key={route.id} id={route.id} />}
+          {route.name === 'library' && <Library />}
+          {route.name === 'compare' && <Compare a={route.a} b={route.b} />}
+          {route.name === 'settings' && <SettingsView />}
+        </Suspense>
       </main>
       {mobile && (
         <nav className="tabbar" aria-label="Sections">

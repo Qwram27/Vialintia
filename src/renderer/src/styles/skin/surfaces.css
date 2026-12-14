@@ -52,6 +52,7 @@
 /* hover (desktop): the card lifts and turns a few degrees towards the pointer (class set by fx.ts),
    the marks open and the pointer lights the hairline. Resting state is transform: none. */
 @media (hover: hover) {
+  .fcard:hover { transform: none; } /* the old flat lift: only the tilt (script-driven, effects on) moves a card */
   .fcard.tilt {
     --ms: 16px; --mk: .6;
     transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
