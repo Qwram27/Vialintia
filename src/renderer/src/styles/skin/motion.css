@@ -8,7 +8,7 @@
    except the plotted lines, which end at stroke-dashoffset 0.
    Still banned: glows, rotating chevrons, pulsing dots.
    ───────────────────────────────────────────────────────────── */
-@keyframes enter { from { opacity: 0; transform: translateY(22px); } }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes pop { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
 @keyframes sheet { from { opacity: 0; transform: translateY(16px) scale(.985); } }
@@ -18,10 +18,8 @@
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes shell-in { from { opacity: 0; } }
-@keyframes head-turn { from { opacity: 0; transform: perspective(900px) rotateX(-12deg) translateY(10px); } }
 @keyframes tab-turn { from { opacity: 0; transform: perspective(1000px) rotateX(-14deg) translateY(14px); } }
 @keyframes deal { from { opacity: 0; transform: perspective(1200px) translateY(64px) rotateX(-16deg) scale(.97); } }
-@keyframes ch-up { from { transform: translateY(112%); } }
 @keyframes key-in { from { opacity: 0; transform: translateX(-22px) scale(.96); } }
 @keyframes rail-in { from { opacity: 0; transform: translateX(-34px); } }
 @keyframes stage-in { from { opacity: 0; transform: translateY(30px); } }
@@ -46,21 +44,11 @@
 
 /* ══ every view ═══════════════════════════════════════════════ */
 .page { animation: enter .6s var(--ease-out) backwards; }
-.page-head { animation: head-turn .8s var(--ease-out) backwards; transform-origin: 50% 100%; }
 .fade-in { animation: rise .34s var(--ease-out) backwards; }
 .pane-body { animation: tab-turn .6s var(--ease-out) backwards; transform-origin: 50% 0; }
 .note-card { animation: rise .45s var(--ease-out) backwards; }
 
-/* hero titles: the letters rise out of a mask */
-.letters { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: bottom; padding: .08em .03em .17em; margin: -.08em -.03em -.17em; }
-.letters .w { display: inline-block; white-space: nowrap; }
-.letters .ch { display: inline-block; animation: ch-up .95s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 42ms + 160ms); }
-
-/* readouts and cards come in on a beat */
-.readout-cell { animation: rise .8s var(--ease-out) backwards; animation-delay: calc(.3s + var(--k, 0) * 90ms); }
-.readout-cell:nth-child(2) { --k: 1; }
-.readout-cell:nth-child(3) { --k: 2; }
-.readout-cell:nth-child(4) { --k: 3; }
+/* cards are dealt together (never one by one); no text is animated on its own */
 .fcard { animation: deal .95s var(--ease-out) .35s backwards; } /* all together — never one by one */
 .itable tbody tr { animation: none; }
 
@@ -70,14 +58,11 @@
 }
 .evo { animation: reveal 1.3s var(--ease-out) backwards; }
 
-/* ══ navigation: a circle opens from the press; the card's name flies into the title ══ */
+/* ══ navigation: the next view opens as a circle from the press ══ */
 ::view-transition-group(root) { animation-duration: .8s; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .8s; animation-timing-function: var(--ease-out); mix-blend-mode: normal; }
 ::view-transition-old(root) { animation-name: vt-old; }
 ::view-transition-new(root) { animation-name: vt-new; }
-::view-transition-group(fname) { animation-duration: .8s; animation-timing-function: var(--ease-out); z-index: 5; }
-::view-transition-old(fname), ::view-transition-new(fname) { mix-blend-mode: normal; }
-.title-input { view-transition-name: var(--vtn-title, none); }
 
 /* top bar, rail and phone tab bar are not part of the circle: during a transition they are separate
    layers that simply show their new state (the class is set by navigate()) */

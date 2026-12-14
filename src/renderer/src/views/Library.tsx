@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Letters } from '@/components/Letters'
 import type { Material, MaterialType, NoteLevel } from '@shared/types'
 import { NOTE_LABELS, NOTE_ORDER } from '@shared/defaults'
 import { familyById, useAccordIndex, useStore } from '@/store/store'
@@ -119,9 +118,7 @@ export function Library() {
       <div className="page-head">
         <div>
           <div className="page-kicker">Index · Raw materials</div>
-          <h1 className="page-title">
-            <Letters text="Materials" />
-          </h1>
+          <h1 className="page-title">Materials</h1>
           <div className="page-sub">
             {String(materials.length).padStart(3, '0')} entries{mobile ? '' : ' · IFRA from the IFRA Standards · tenacity from TGSC · prices are yours'}
           </div>

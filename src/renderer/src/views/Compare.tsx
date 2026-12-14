@@ -1,5 +1,4 @@
 import { Fragment, useMemo, useState } from 'react'
-import { Letters } from '@/components/Letters'
 import type { Formula, NoteLevel } from '@shared/types'
 import { NOTE_LABELS, NOTE_ORDER } from '@shared/defaults'
 import { familyById, useAccordIndex, useMaterialMap, useStore } from '@/store/store'
@@ -118,9 +117,7 @@ export function Compare({ a, b }: { a?: string; b?: string }) {
       <div className="page-head">
         <div>
           <div className="page-kicker">Versions · Side by side</div>
-          <h1 className="page-title">
-            <Letters text="Analyze" />
-          </h1>
+          <h1 className="page-title">Analyze</h1>
           <div className="page-sub">Neat share of the concentrate · adjusted = Y − X · {changes} difference{changes === 1 ? '' : 's'}</div>
         </div>
       </div>

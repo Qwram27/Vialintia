@@ -35,7 +35,7 @@
   position: absolute; top: -13px; right: 22px; height: 14px; display: flex; align-items: center; padding: 0 14px;
   font-size: 8.5px; letter-spacing: .24em; color: var(--text-2); opacity: 1;
   background: linear-gradient(180deg, #202025, #141417);
-  clip-path: polygon(0 100%, 8px 0, 100% 0, calc(100% - 8px) 100%);
+  border-radius: 7px 7px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 1px 0 0 rgba(255,255,255,.06), inset -1px 0 0 rgba(255,255,255,.06);
 }
 .fcard:hover .fcard-top .code { opacity: 1; color: #fff; }
 .fcard-top { justify-content: flex-start; }
