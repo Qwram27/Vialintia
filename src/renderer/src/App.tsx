@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSaveState, useStore } from '@/store/store'
 import { navigate, routeKey, useRoute, type Route } from '@/store/ui'
 import { Stage } from '@/components/Stage'
@@ -69,8 +69,9 @@ export function App() {
     navigate(to)
   }
 
-  // Reset scroll on navigation (or restore it when coming back to a section).
-  useEffect(() => {
+  // Reset scroll on navigation (or restore it when coming back to a section) — in the layout phase, so a
+  // view transition shows the restored position instead of the top.
+  useLayoutEffect(() => {
     const y = restoreScroll.current ?? 0
     restoreScroll.current = null
     const el = mainRef.current

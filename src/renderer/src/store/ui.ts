@@ -62,6 +62,7 @@ export function navigate(path: string, opts?: { morph?: HTMLElement | null }) {
     root.style.setProperty('--vtn-title', 'fname')
   }
   const want = routeKey(parseHash(target))
+  root.classList.add('vt-active')
   const t = doc.startViewTransition(
     () =>
       new Promise<void>((resolve) => {
@@ -76,6 +77,7 @@ export function navigate(path: string, opts?: { morph?: HTMLElement | null }) {
       })
   )
   const clean = () => {
+    root.classList.remove('vt-active')
     m?.style.removeProperty('view-transition-name')
     root.style.removeProperty('--vtn-title')
   }
