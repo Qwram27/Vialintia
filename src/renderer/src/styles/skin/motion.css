@@ -52,7 +52,8 @@
 .note-card { animation: rise .45s var(--ease-out) backwards; }
 
 /* hero titles: the letters rise out of a mask */
-.letters { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .06em .03em .15em; margin: -.06em -.03em -.15em; }
+.letters { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: bottom; padding: .08em .03em .17em; margin: -.08em -.03em -.17em; }
+.letters .w { display: inline-block; white-space: nowrap; }
 .letters .ch { display: inline-block; animation: ch-up .95s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 42ms + 160ms); }
 
 /* readouts and cards come in on a beat */
@@ -60,7 +61,7 @@
 .readout-cell:nth-child(2) { --k: 1; }
 .readout-cell:nth-child(3) { --k: 2; }
 .readout-cell:nth-child(4) { --k: 3; }
-.fcard { animation: deal .95s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 80ms + 420ms); }
+.fcard { animation: deal .95s var(--ease-out) .35s backwards; } /* all together — never one by one */
 .itable tbody tr { animation: none; }
 
 /* bars and meters grow from zero */
@@ -77,6 +78,15 @@
 ::view-transition-group(fname) { animation-duration: .8s; animation-timing-function: var(--ease-out); z-index: 5; }
 ::view-transition-old(fname), ::view-transition-new(fname) { mix-blend-mode: normal; }
 .title-input { view-transition-name: var(--vtn-title, none); }
+
+/* top bar, rail and phone tab bar are not part of the circle: during a transition they are separate
+   layers that simply show their new state (the class is set by navigate()) */
+html.vt-active .topbar { view-transition-name: v-top; }
+html.vt-active .sidebar { view-transition-name: v-rail; }
+html.vt-active .tabbar { view-transition-name: v-tabs; }
+::view-transition-group(v-top), ::view-transition-group(v-rail), ::view-transition-group(v-tabs) { animation: none; z-index: 6; }
+::view-transition-old(v-top), ::view-transition-old(v-rail), ::view-transition-old(v-tabs) { display: none; }
+::view-transition-new(v-top), ::view-transition-new(v-rail), ::view-transition-new(v-tabs) { animation: none; }
 
 /* ══ overlays ═════════════════════════════════════════════════ */
 .overlay { animation: fade .22s var(--ease-out); }
