@@ -1,103 +1,88 @@
 /* ─────────────────────────────────────────────────────────────
-   skin 2 · controls — buttons, fields, segmented, chips, badges
-   (sizes for phones stay in theme.css; only look + feel here)
+   skin 3 · controls — everything you touch is a tactile key
+   (phone sizes stay in theme.css; only look + feel here)
    ───────────────────────────────────────────────────────────── */
 
-/* ── buttons ── */
+/* ── buttons: keys with a bevel and a hard lower edge; they press down ── */
 .btn {
-  position: relative; overflow: hidden; isolation: isolate;
-  border-radius: var(--ctl); letter-spacing: .15em;
-  border: 1px solid rgba(255,255,255,.12);
-  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
-  transition: background .25s var(--ease-out), border-color .25s var(--ease-out), color .2s, transform .35s var(--spring), opacity .2s;
+  position: relative; isolation: isolate;
+  border-radius: var(--ctl); letter-spacing: .16em; border: 0;
+  background: var(--key-face); box-shadow: var(--key); color: var(--text);
+  transition: box-shadow .18s var(--ease-out), color .2s, transform .18s var(--ease-out), opacity .2s, background .2s;
 }
-.btn:hover { background: linear-gradient(180deg, rgba(255,255,255,.115), rgba(255,255,255,.04)); border-color: rgba(255,255,255,.26); }
-.btn:active { transform: scale(.97); transition-duration: .08s; }
-.btn:disabled { opacity: .32; }
-.btn svg { transition: transform .4s var(--spring); }
+.btn:hover { box-shadow: var(--key-hi); transform: translateY(-1px); background: var(--key-face); }
+.btn:active { transform: translateY(2px); box-shadow: var(--key-down); transition-duration: .06s; }
+.btn:disabled { opacity: .32; transform: none; box-shadow: var(--key); }
+.btn svg { transition: transform .35s var(--spring); }
 .btn:not(:disabled):hover svg { transform: translateY(-1px); }
-.btn-icon:not(:disabled):hover svg { transform: scale(1.08); }
 
-.btn-primary {
-  background: var(--fill); border-color: var(--fill-line); color: var(--fill-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
-}
-.btn-primary:hover { background: var(--fill-hi); border-color: rgba(255,255,255,.62); }
-/* one light sweep across the primary button on hover — a surface effect, not a glow */
-.btn-primary::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.2) 50%, transparent 65%);
-  transform: translateX(-120%);
-}
-.btn-primary:hover::after { animation: sheen .85s var(--ease-out); }
-@media (hover: none) { .btn-primary:hover::after { animation: none; } }
+.btn-primary { background: var(--fill); color: var(--fill-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px var(--fill-line), 0 3px 0 #000, 0 8px 12px -6px rgba(0,0,0,.95); }
+.btn-primary:hover { background: var(--fill-hi); box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 0 0 1px rgba(255,255,255,.62), 0 3px 0 #000, 0 10px 14px -6px rgba(0,0,0,.95); }
+.btn-primary:active { box-shadow: var(--key-down), inset 0 0 0 1px rgba(255,255,255,.5); }
+/* one light sweep across the face on hover — a surface effect, not a glow (a background layer, so it never leaves the key) */
+.btn-primary { background-image: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.16) 50%, transparent 62%); background-size: 260% 100%; background-position: 140% 0; background-repeat: no-repeat; }
+.btn-primary:hover { animation: sheen .85s var(--ease-out); }
+@media (hover: none) { .btn-primary:hover { animation: none; } }
 
-.btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
-.btn-ghost:hover { background: rgba(255,255,255,.06); border-color: transparent; color: var(--text); }
-.btn-danger:hover { color: #fff; background: rgba(255,255,255,.12); }
-.btn-sm { letter-spacing: .14em; }
+.btn-ghost { background: transparent; box-shadow: none; color: var(--muted); }
+.btn-ghost:hover { background: rgba(255,255,255,.06); box-shadow: none; transform: none; color: var(--text); }
+.btn-ghost:active { transform: none; box-shadow: none; background: rgba(255,255,255,.1); }
+.btn-danger:hover { color: #fff; }
 
-/* ── fields ── */
+/* ── fields: recessed into the surface ── */
 .input, .select, .textarea {
-  border-radius: var(--ctl);
-  border: 1px solid var(--line);
-  background-color: rgba(255,255,255,.03);
-  box-shadow: inset 0 1px 0 rgba(0,0,0,.4);
+  border-radius: var(--ctl); border: 1px solid var(--line);
+  background-color: rgba(0,0,0,.35);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.04);
   transition: border-color .2s, background-color .25s, box-shadow .3s var(--ease-out);
 }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--line-2); }
 .input:focus, .select:focus, .textarea:focus, .cell-input:focus {
-  border-color: rgba(255,255,255,.42); background-color: rgba(255,255,255,.05);
-  box-shadow: inset 0 -1px 0 rgba(255,255,255,.75); /* a lit underline instead of a halo */
+  border-color: rgba(255,255,255,.45); background-color: rgba(0,0,0,.5);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.8); /* a lit underline, not a halo */
 }
 .input::placeholder, .textarea::placeholder { color: var(--faint); }
-.field > label, .label { letter-spacing: .22em; color: var(--muted); }
+.field > label, .label { letter-spacing: .24em; color: var(--muted); }
 .search .input { border-radius: var(--ctl); }
 .search svg { transition: color .2s; }
 .search:focus-within svg { color: var(--text); }
-.cell-input { border-radius: 5px; }
+.cell-input { border-radius: 6px; }
 .cell-input:hover { border-color: var(--line-2); }
-.suffix > span { color: var(--faint); }
-input[type=checkbox] { accent-color: #fff; }
 
-/* ── segmented control: black thumb with a light hairline, springs between options ── */
-.seg { border-radius: 8px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1px 0 rgba(0,0,0,.35); }
-.seg button, .seg-thumb { border-radius: 6px; }
-.seg-thumb { background: var(--fill); box-shadow: inset 0 0 0 1px var(--fill-line), inset 0 1px 0 rgba(255,255,255,.1), 0 4px 10px -4px rgba(0,0,0,.8); }
-.seg button { letter-spacing: .14em; transition: color .25s; }
+/* ── segmented control: a recessed tray, the selected key is raised black with a hairline ── */
+.seg { border-radius: 10px; background: rgba(0,0,0,.4); box-shadow: inset 0 2px 6px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.05); }
+.seg button, .seg-thumb { border-radius: 8px; }
+.seg-thumb { background: var(--fill); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px var(--fill-line), 0 2px 0 #000, 0 5px 8px -3px rgba(0,0,0,.9); }
+.seg button { letter-spacing: .15em; transition: color .25s; }
 .seg button.on, .seg button.on:hover { color: var(--fill-ink); }
 
-/* version / folder chips */
-.vchip { border-radius: 6px; letter-spacing: .15em; background: rgba(255,255,255,.025); transition: background .25s, color .2s, border-color .25s, transform .35s var(--spring); }
-.vchip:hover { border-color: var(--line-2); color: var(--text); }
-.vchip:active { transform: scale(.96); }
-.vchip.on { background: var(--fill); border-color: var(--fill-line); color: var(--fill-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.vchip { border-radius: 7px; letter-spacing: .16em; background: var(--key-face); border: 0; box-shadow: var(--key); transition: box-shadow .18s, color .2s, transform .18s var(--ease-out); }
+.vchip:hover { box-shadow: var(--key-hi); color: var(--text); transform: translateY(-1px); }
+.vchip:active { transform: translateY(2px); box-shadow: var(--key-down); }
+.vchip.on { background: var(--key-face-on); color: var(--fill-ink); box-shadow: inset 0 2px 7px rgba(0,0,0,.9), inset 0 0 0 1px var(--fill-line); transform: none; }
 
-.tag, .chip { border-radius: 5px; border-color: var(--line); background: rgba(255,255,255,.02); }
-.kbd { border-radius: 4px; border-color: var(--line-2); background: rgba(255,255,255,.03); color: var(--text-2); }
+.tag, .chip { border-radius: 6px; border-color: var(--line); background: rgba(255,255,255,.02); }
+.kbd { border-radius: 5px; border-color: var(--line-2); background: rgba(255,255,255,.03); color: var(--text-2); }
 .count { color: var(--faint); }
 
-/* status words */
 .status::before { width: 5px; height: 5px; }
 .status-testing { color: #c9c9cd; }
 .status-final { color: #fff; }
 
 /* IFRA badges: brighter = more urgent, always with a glyph */
-.ifra { border-radius: 4px; letter-spacing: .14em; }
+.ifra { border-radius: 5px; letter-spacing: .14em; }
 .ifra-ok { color: var(--ok); border-color: rgba(255,255,255,.07); }
 .ifra-near { color: #e2e2e4; border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.07); }
 .ifra-over { color: #000; background: #f4f4f5; border-color: #fff; font-weight: 700; box-shadow: none; }
 
-/* note marker: a hairline label with the note's own colour as a square */
+/* note marker: hairline label, the note's own colour as a square */
 .note-pill {
-  display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; padding: 2px 7px 2px 6px;
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 5px; padding: 2px 7px 2px 6px;
   background: rgba(255,255,255,.03); color: var(--text-2); font-weight: 500; letter-spacing: .16em;
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .note-pill::before { content: ''; width: 6px; height: 6px; border-radius: 1px; background: var(--nc, var(--muted)); flex: none; }
 
-/* sliders: hairline track, square thumb */
+input[type=checkbox] { accent-color: #fff; }
 input[type=range]::-webkit-slider-thumb { border-radius: 4px; box-shadow: none; }
-
-/* tags / notes progress micro-states */
 .tab-alert { border-radius: 3px; background: #fff; color: #000; }

@@ -1,58 +1,45 @@
 /* ─────────────────────────────────────────────────────────────
-   skin 2 · motion
-   Only transform / opacity (+ clip-path, stroke-dashoffset, small bar
-   widths). Everything that moves has a purpose: where you are, what
-   you pressed, what changed. No pulsing, no staggered lists, no glows.
+   skin 3 · motion
+   Moves transform + opacity (+ clip-path, stroke-dashoffset, small bar
+   widths). Every animation ends at `transform: none` (fill: backwards,
+   never forwards) so iOS does not keep soft 3D layers. No glows, no
+   one-by-one list entrances, no rotating chevrons, no pulsing dots.
    ───────────────────────────────────────────────────────────── */
-
-/* replace the old keyframes: no blur filter (slow on iOS), shorter travel */
-@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-@keyframes pop { from { opacity: 0; transform: scale(.97) translateY(-4px); } }
-@keyframes sheet { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes enter { from { opacity: 0; transform: perspective(1400px) translateY(22px) rotateX(-2.5deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+@keyframes sheet { from { opacity: 0; transform: translateY(16px) scale(.985); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes drawer { from { opacity: 0; transform: translateX(18px); } }
-@keyframes sheen { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+@keyframes sheen { from { background-position: 140% 0; } to { background-position: -40% 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes shell-in { from { opacity: 0; } }
-@keyframes value-in { from { opacity: .35; transform: translateY(3px); } }
+@keyframes tab-turn { from { opacity: 0; transform: perspective(900px) rotateX(-9deg) translateY(10px); } }
+@keyframes deal { from { opacity: 0; transform: perspective(1200px) translateY(26px) rotateX(-8deg); } }
 
-/* every view fades up when you arrive (the page remounts per route) */
-.page { animation: enter .42s var(--ease-out) both; }
-.fade-in { animation: enter .34s var(--ease-out) both; }
-/* cards and rows appear together, not one by one */
-.fcard { animation: rise .5s var(--ease-out) both; animation-delay: 0ms; }
-.itable tbody tr { animation: none; }
-.note-card { animation: rise .45s var(--ease-out) both; }
-.metrics { animation: none; }
-
-/* the shell fades in once at launch */
-.app { animation: shell-in .6s var(--ease-out) both; }
+/* views arrive with a short turn out of the depth */
+.page { animation: enter .55s var(--ease-out) backwards; }
+.fade-in { animation: rise .34s var(--ease-out) backwards; }
+/* index cards are dealt together, not one after another */
+.fcard { animation: deal .6s var(--ease-out) backwards; animation-delay: 0ms; }
+.note-card { animation: rise .45s var(--ease-out) backwards; }
+.app { animation: shell-in .6s var(--ease-out) backwards; }
 
 /* the mark draws itself once (sidebar brand) */
 .brand-name svg path { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.5s var(--ease-out) .15s forwards; }
-
-/* evaporation curve: revealed from left to right when it appears */
-.evo { animation: reveal 1.1s var(--ease-out) both; }
-
-/* a figure that was just recalculated settles in (set by <Val key=…> where used) */
-.val-flash { animation: value-in .4s var(--ease-out) both; }
+/* evaporation curve: revealed left to right */
+.evo { animation: reveal 1.1s var(--ease-out) backwards; }
 
 /* overlays */
 .overlay { animation: fade .22s var(--ease-out); }
-.modal { animation: sheet .4s var(--spring); }
-.picker-pop, .cpop { animation: pop .3s var(--spring); }
-.ctx-menu { animation: pop .18s var(--ease-out); transform-origin: top left; }
-.toast { animation: rise .4s var(--spring); }
+.modal { animation: sheet .4s var(--spring) backwards; }
+.picker-pop, .cpop { animation: pop .3s var(--spring) backwards; }
+.ctx-menu { animation: pop .18s var(--ease-out) backwards; transform-origin: top left; }
+.toast { animation: rise .4s var(--spring) backwards; }
 
-/* press feedback everywhere it is tappable */
-.vchip:active, .m-block-head:active, .asm-tick:active, .ntile:active { transform: scale(.97); }
-.asm-tick, .ntile { transition: background .2s, border-color .2s, color .2s, transform .3s var(--spring); }
-
-/* tab-bar label opens on the same curve as the rest */
 @media (max-width: 700px) {
-  .tab-item { transition: flex-grow .45s var(--spring), color .25s var(--ease-out); }
+  .tab-item { transition: flex-grow .45s var(--spring), color .25s var(--ease-out), box-shadow .2s; }
   .tab-item .lbl { transition: max-width .45s var(--spring), opacity .3s var(--ease-out), margin-left .45s var(--spring); }
 }
 
@@ -61,3 +48,4 @@
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 html.no-fx *, html.no-fx *::before, html.no-fx *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+html.no-fx .fcard.tilt { transform: none; }

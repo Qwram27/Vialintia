@@ -208,7 +208,9 @@ export function Dashboard() {
       <div className="page-head">
         <div>
           <div className="page-kicker">Archive · AV27</div>
-          <h1 className="page-title">Formulas</h1>
+          <h1 className="page-title">
+            Formulas<sup>{String(formulas.length).padStart(2, '0')}</sup>
+          </h1>
           {formulas.length === 0 && <div className="page-sub">000 entries · {materials.size} materials</div>}
         </div>
         <div className="btn-group">
