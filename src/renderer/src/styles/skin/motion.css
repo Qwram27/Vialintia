@@ -5,7 +5,8 @@
    never forwards) so iOS does not keep soft 3D layers. No glows, no
    one-by-one list entrances, no rotating chevrons, no pulsing dots.
    ───────────────────────────────────────────────────────────── */
-@keyframes enter { from { opacity: 0; transform: perspective(1400px) translateY(22px) rotateX(-2.5deg); } }
+@keyframes enter { from { opacity: 0; transform: translateY(22px); } }
+@keyframes head-turn { from { opacity: 0; transform: perspective(900px) rotateX(-12deg) translateY(10px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes pop { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
 @keyframes sheet { from { opacity: 0; transform: translateY(16px) scale(.985); } }
@@ -20,6 +21,7 @@
 
 /* views arrive with a short turn out of the depth */
 .page { animation: enter .55s var(--ease-out) backwards; }
+.page-head { animation: head-turn .7s var(--ease-out) backwards; transform-origin: 50% 100%; }
 .fade-in { animation: rise .34s var(--ease-out) backwards; }
 /* index cards are dealt together, not one after another */
 .fcard { animation: deal .6s var(--ease-out) backwards; animation-delay: 0ms; }
