@@ -1,6 +1,8 @@
 /**
- * Small visual effects that need a line of script.
- * - The pointer lights the hairline of a formula card (sets --mx / --my on the card under it).
+ * Effects that need a line of script.
+ * - A formula card turns a few degrees towards the pointer and the pointer lights its hairline
+ *   (class `tilt` + --rx/--ry/--mx/--my; mouse only, throttled with rAF, removed on leave —
+ *   the resting state is always `transform: none`).
  * - "Effects" can be switched off (Settings → Appearance); the choice lives on this device.
  */
 const KEY = 'vialintia.effects'
@@ -20,6 +22,7 @@ export function setEffects(on: boolean) {
     /* private mode: just for this session */
   }
   document.documentElement.classList.toggle('no-fx', !on)
+  if (!on) document.querySelectorAll('.fcard.tilt').forEach((c) => c.classList.remove('tilt'))
 }
 
 export function installFx() {
@@ -29,14 +32,31 @@ export function installFx() {
   document.addEventListener(
     'pointermove',
     (e) => {
+      if (e.pointerType !== 'mouse' || !effectsOn()) return
       const card = (e.target as Element | null)?.closest?.('.fcard') as HTMLElement | null
       if (!card) return
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         const r = card.getBoundingClientRect()
+        const x = (e.clientX - r.left) / r.width
+        const y = (e.clientY - r.top) / r.height
+        card.classList.add('tilt')
+        card.style.setProperty('--ry', `${((x - 0.5) * 9).toFixed(2)}deg`)
+        card.style.setProperty('--rx', `${((0.5 - y) * 7).toFixed(2)}deg`)
         card.style.setProperty('--mx', `${e.clientX - r.left}px`)
         card.style.setProperty('--my', `${e.clientY - r.top}px`)
       })
+    },
+    { passive: true }
+  )
+  document.addEventListener(
+    'pointerout',
+    (e) => {
+      const card = (e.target as Element | null)?.closest?.('.fcard')
+      if (card && !card.contains(e.relatedTarget as Node | null)) {
+        cancelAnimationFrame(raf)
+        card.classList.remove('tilt')
+      }
     },
     { passive: true }
   )

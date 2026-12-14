@@ -1,87 +1,109 @@
 /* ─────────────────────────────────────────────────────────────
-   skin 2 · surfaces — cards, panes, overlays, menus, sheets, toasts
+   skin 3 · surfaces — cards, index cards, overlays, menus, sheets
    ───────────────────────────────────────────────────────────── */
 
-/* ── cards: opaque ink, gradient hairline, viewfinder marks in two corners ── */
-.card, .metrics {
-  --ms: 7px;
-  --mk: .2;
+/* cards: opaque ink, gradient hairline, viewfinder marks in two corners */
+.card {
+  --ms: 7px; --mk: .22;
   --marks:
-    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) 7px 7px / var(--ms) 1px no-repeat,
-    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) 7px 7px / 1px var(--ms) no-repeat,
-    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) right 7px bottom 7px / var(--ms) 1px no-repeat,
-    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) right 7px bottom 7px / 1px var(--ms) no-repeat;
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) 8px 8px / var(--ms) 1px no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) 8px 8px / 1px var(--ms) no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) right 8px bottom 8px / var(--ms) 1px no-repeat,
+    linear-gradient(rgba(255,255,255,var(--mk)), rgba(255,255,255,var(--mk))) right 8px bottom 8px / 1px var(--ms) no-repeat;
   border: 1px solid transparent;
   background: var(--marks), var(--ink) padding-box, var(--hair) border-box;
   box-shadow: var(--shadow-sm);
   border-radius: var(--r-lg);
-  -webkit-backdrop-filter: none; backdrop-filter: none; /* blurred scrolling cards are costly on phones */
-  transition: --ms .5s var(--ease-out), --mk .5s var(--ease-out), box-shadow .35s var(--ease-out), transform .5s var(--spring);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  transition: --ms .5s var(--ease-out), --mk .5s var(--ease-out), box-shadow .35s var(--ease-out), transform .45s var(--ease-out);
 }
-.card-pad { padding: 20px 22px; }
-.card-title { font-size: 9.5px; letter-spacing: .26em; color: var(--text-2); }
+.card-pad { padding: 22px 24px; }
+.card-title { font-size: 10px; letter-spacing: .28em; color: var(--text); }
 .card-title small { color: var(--faint); }
-
-/* formula cards on the dashboard: lift, marks open up, the pointer lights the hairline only */
-.fcard { min-height: 200px; }
-.fcard:hover {
-  --ms: 15px; --mk: .6;
-  transform: translateY(-2px);
-  background:
-    var(--marks),
-    var(--ink-hi) padding-box,
-    radial-gradient(170px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.8), rgba(255,255,255,0) 72%) border-box,
-    var(--hair-hi) border-box;
-  box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 30px 50px -22px rgba(0,0,0,.9);
-}
-.fcard:active { transform: translateY(0) scale(.99); }
-@media (hover: none) { .fcard:hover { transform: none; } }
-.fcard-no { font-weight: 200; letter-spacing: -.07em; color: var(--text); }
-.fcard-name { letter-spacing: .08em; }
-.notebar { height: 2px; background: rgba(255,255,255,.07); border-radius: 0; gap: 1px; }
-.notebar > div { border-radius: 0; }
-
-/* panes in the editor: the head is a quiet rule, not a second surface */
-.pane-head { border-bottom: 1px solid var(--line-soft); background: linear-gradient(180deg, rgba(255,255,255,.025), transparent); }
 .empty { color: var(--muted); }
 .empty .mark { color: var(--faint); font-weight: 100; }
 
+/* ── index cards (dashboard): a paper stack behind, a folder tab on top ── */
+.fcard {
+  min-height: 236px; padding: 22px 22px 18px; overflow: visible;
+  box-shadow:
+    0 6px 0 -2px #070709, 0 6px 0 -1px rgba(255,255,255,.075),
+    0 12px 0 -5px #050507, 0 12px 0 -4px rgba(255,255,255,.045),
+    0 26px 34px -16px rgba(0,0,0,.95);
+}
+.fcard .fcard-top .code { /* the season code is the tab that sticks out of the card */
+  position: absolute; top: -13px; right: 22px; height: 14px; display: flex; align-items: center; padding: 0 14px;
+  font-size: 8.5px; letter-spacing: .24em; color: var(--text-2); opacity: 1;
+  background: linear-gradient(180deg, #202025, #141417);
+  clip-path: polygon(0 100%, 7px 0, calc(100% - 7px) 0, 100% 100%);
+}
+.fcard:hover .fcard-top .code { opacity: 1; color: #fff; }
+.fcard-top { justify-content: flex-start; }
+.fcard-no { font-size: 56px; font-weight: 100; letter-spacing: -.08em; line-height: .86; color: var(--text); }
+.fcard-name { font-size: 14px; letter-spacing: .1em; margin-top: 10px; }
+.fcard-meta { letter-spacing: .14em; }
+.fcard-foot { letter-spacing: .12em; }
+.fcard .tag { background: transparent; }
+.fcard-actions { top: 14px; }
+.fcard-actions .btn { background: rgba(0,0,0,.55); box-shadow: none; }
+.notebar { height: 3px; background: rgba(255,255,255,.07); border-radius: 0; gap: 2px; }
+.notebar > div { border-radius: 0; }
+
+/* hover (desktop): the card lifts and turns a few degrees towards the pointer (class set by fx.ts),
+   the marks open and the pointer lights the hairline. Resting state is transform: none. */
+@media (hover: hover) {
+  .fcard.tilt {
+    --ms: 16px; --mk: .6;
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+    transform-style: preserve-3d;
+    transition: --ms .4s var(--ease-out), --mk .4s var(--ease-out), box-shadow .3s, transform .12s linear;
+    background:
+      var(--marks),
+      var(--ink-hi) padding-box,
+      radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.85), rgba(255,255,255,0) 72%) border-box,
+      var(--hair-hi) border-box;
+  }
+  .fcard.tilt .fcard-no { transform: translateZ(34px); }
+  .fcard.tilt .fcard-name { transform: translateZ(18px); }
+  .fcard.tilt .code { transform: translateZ(10px); }
+}
+.fcard:active { transform: perspective(700px) rotateX(3deg) scale(.985); transition-duration: .08s; }
+
 /* ── overlays ── */
-.overlay { background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.overlay { background: rgba(0,0,0,.62); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .modal, .picker-pop, .cpop, .ctx-menu, .toast {
-  background: rgba(14,14,17,.8);
-  -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+  background: rgba(10,10,13,.84);
+  -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.11), inset 0 1px 0 rgba(255,255,255,.2), 0 40px 80px -24px rgba(0,0,0,.95), 0 10px 24px -12px rgba(0,0,0,.8);
 }
-.modal { border-radius: 12px; }
-.modal h3 { letter-spacing: .22em; color: var(--text); }
-.picker-pop, .cpop { border-radius: 10px; }
-.picker-opt { border-radius: 6px; }
+.modal { border-radius: 14px; }
+.modal h3 { letter-spacing: .24em; color: var(--text); }
+.picker-pop, .cpop { border-radius: 12px; }
+.picker-opt { border-radius: 7px; }
 .picker-opt.hl { background: rgba(255,255,255,.1); }
-.ctx-menu { border-radius: 9px; }
-.ctx-item { border-radius: 5px; transition: background .12s; }
+.ctx-menu { border-radius: 11px; }
+.ctx-item { border-radius: 6px; transition: background .12s; }
 .ctx-item:hover:not(:disabled), .ctx-item:focus-visible { background: rgba(255,255,255,.1); }
-.toast { border-radius: 8px; letter-spacing: .12em; color: var(--text); }
+.toast { border-radius: 9px; letter-spacing: .12em; color: var(--text); }
 
-/* bottom sheet (phone): opaque ink — a full-width blur is the most expensive thing on iOS */
+/* phone bottom sheet: opaque ink with a hairline top (a full-width blur is the costliest thing on iOS) */
 .sheet, .sheet-wrap > .drawer {
-  background: linear-gradient(180deg, #131316, #0c0c0f);
+  background: linear-gradient(180deg, #141418, #09090b);
   -webkit-backdrop-filter: none; backdrop-filter: none;
-  border-radius: 14px 14px 0 0;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 -30px 70px rgba(0,0,0,.7);
+  border-radius: 18px 18px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 -30px 70px rgba(0,0,0,.75);
 }
-.sheet-grab { background: rgba(255,255,255,.22); }
+.sheet-grab { background: rgba(255,255,255,.24); }
 
-/* ── dividers & small structure ── */
-.divider { background: var(--line-soft); }
-.insp-sec { border-bottom-color: var(--line-soft); }
-.stat-row .k, .metric .k { letter-spacing: .14em; }
-.accord-box { border-color: var(--line); background: rgba(255,255,255,.02); }
-.ifra-summary { border-radius: 7px; }
-.progress-track > div { background: #fff; }
-
-/* labels dialog on phones is a full-screen page (iOS safe areas) — keep it opaque, no veil, no ring */
+/* labels dialog on phones is a full-screen page (iOS safe areas): opaque, no veil, no ring */
 @media (max-width: 700px) {
   .lbl-overlay { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .lbl-modal { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-radius: 0; }
 }
+
+.divider { background: var(--line-soft); }
+.insp-sec { border-bottom-color: var(--line-soft); }
+.stat-row .k { letter-spacing: .14em; }
+.accord-box { border-color: var(--line); background: rgba(255,255,255,.02); border-radius: 9px; }
+.ifra-summary { border-radius: 8px; }
+.progress-track > div { background: #fff; }

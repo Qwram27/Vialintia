@@ -1,10 +1,10 @@
 /* ─────────────────────────────────────────────────────────────
-   skin 2 · tables & lists — composition, library, index, compact rows
+   skin 3 · tables & lists
    ───────────────────────────────────────────────────────────── */
-.ftable th { background: rgba(13,13,16,.94); -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--faint); letter-spacing: .2em; border-bottom: 1px solid var(--line); }
+.ftable th { background: #09090b; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--faint); letter-spacing: .22em; border-bottom: 1px solid var(--line); }
 .ftable td { border-bottom: 1px solid var(--line-soft); }
 .ftable tbody tr { transition: background .18s; }
-.ftable tbody tr:hover { background: linear-gradient(90deg, rgba(255,255,255,.045), rgba(255,255,255,.01)); }
+.ftable tbody tr:hover { background: linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.01)); }
 .ftable tfoot td { border-top: 1px solid var(--line-2); }
 /* a row's left edge lights up on hover — grows from the middle */
 .ftable tbody tr td:first-child { position: relative; }
@@ -17,22 +17,19 @@
 .ltable tr.sel td:first-child::before { transform: scaleY(1); }
 .ftable tr.drop-above td { box-shadow: inset 0 2px 0 #fff; }
 .ftable tr.drop-below td { box-shadow: inset 0 -2px 0 #fff; }
-.picker-btn { border-radius: 6px; }
+.picker-btn { border-radius: 7px; }
 .grip { color: var(--muted); }
-
-/* dividers inside the composition */
 .ftable tr.sec-row td { border-bottom: 1px solid var(--line-2); }
 .sec-input, .cmp-group .sec-title { letter-spacing: .26em; color: var(--text); }
 
-/* compact phone lists (.cl-row) */
-.cl-row { transition: background .15s; }
+/* compact phone lists (.cl-row) — long lists skip rendering off-screen rows */
+.cl-row { transition: background .15s; content-visibility: auto; contain-intrinsic-size: auto 56px; }
 .cl-row:active { background: rgba(255,255,255,.06); }
 .cl-bar { border-radius: 0; }
 .cl-v { font-weight: 200; letter-spacing: -.03em; }
-.cl-row:active .cl-v { transform: scale(1.02); }
 
-/* index list of the dashboard */
-.itable .idx-no { font-weight: 200; letter-spacing: -.06em; }
+.itable .idx-no { font-weight: 100; letter-spacing: -.07em; }
+.itable tbody tr { animation: none; }
 .itable tbody tr:hover .idx-no { color: #fff; }
 
 /* meters & bars ease to their width */

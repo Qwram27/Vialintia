@@ -101,7 +101,7 @@ export function FormulaEditor({ id }: { id: string }) {
               ]}
             />
           </div>
-          <div className="pane-body">
+          <div className="pane-body" key={tab}>
             {tab === 'composition' &&
               (mobile ? (
                 <MobileComposition formula={formula} rows={version.rows} calc={calc} setRows={setRows} update={update} settings={settings} />
