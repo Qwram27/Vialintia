@@ -79,3 +79,9 @@
 .accord-box { border-color: var(--line); background: rgba(255,255,255,.02); }
 .ifra-summary { border-radius: 7px; }
 .progress-track > div { background: #fff; }
+
+/* labels dialog on phones is a full-screen page (iOS safe areas) — keep it opaque, no veil, no ring */
+@media (max-width: 700px) {
+  .lbl-overlay { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lbl-modal { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-radius: 0; }
+}
