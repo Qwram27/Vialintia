@@ -4,50 +4,42 @@
    ───────────────────────────────────────────────────────────── */
 
 /* ── desktop: the app is two panels floating on black ── */
-.app { padding: 12px; gap: 12px; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.app { padding: 0 12px 0 0; gap: 12px; grid-template-columns: 224px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+/* the rail is the original flat bar again: full height, one hairline on its right edge */
 .sidebar {
-  padding: 20px 14px 14px;
-  border: 1px solid transparent; border-radius: var(--r-panel);
-  background: var(--ink) padding-box, var(--hair) border-box;
-  box-shadow: var(--shadow);
+  padding: 0 12px 16px;
+  border: 0; border-right: 1px solid var(--line-soft); border-radius: 0;
+  background: rgba(8,8,10,.92); box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 /* the stage: a surface layer (fill, hairline, contour field) behind the scroller */
 .stage-bg {
-  grid-area: 1 / 2; position: relative; overflow: hidden; pointer-events: none; contain: layout paint style;
+  grid-area: 1 / 2; margin: 12px 0; position: relative; overflow: hidden; pointer-events: none; contain: layout paint style;
   border: 1px solid transparent; border-radius: var(--r-panel);
   background: linear-gradient(#060608, #060608) padding-box, var(--hair) border-box;
   box-shadow: var(--shadow);
 }
 .stage-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.main { grid-area: 1 / 2; border: 1px solid transparent; border-radius: var(--r-panel); background: none; box-shadow: none; }
+.main { grid-area: 1 / 2; margin: 12px 0; border: 1px solid transparent; border-radius: var(--r-panel); background: none; box-shadow: none; }
 @media (hover: hover) and (min-width: 701px) {
   /* the field drifts against the pointer (fx.ts) — a decorative layer, no text on it */
   .stage-bg svg { transform: translate3d(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px), 0) scale(1.04); transition: transform .5s var(--ease-out); }
 }
 
 /* brand */
-.brand { padding: 4px 8px 26px; }
+.brand { padding: 22px 10px 30px; }
 .brand-name { letter-spacing: .5em; font-size: 12.5px; }
 .brand-sub { color: var(--faint); letter-spacing: .26em; }
 .brand-rule { background: linear-gradient(90deg, var(--line-2), transparent); }
 
-/* navigation: tactile keys. raised = available, pressed-in = you are here */
-.nav { gap: 9px; }
-.nav-item {
-  height: 42px; padding: 0 14px; border-radius: var(--ctl);
-  background: var(--key-face); box-shadow: var(--key); color: var(--text-2); letter-spacing: .17em;
-  transition: box-shadow .18s var(--ease-out), color .2s, transform .18s var(--ease-out), background .2s;
-}
-.nav-item:active { transform: translateY(2px); box-shadow: var(--key-down); }
-.nav-item.active { background: var(--key-face-on); box-shadow: var(--key-down); color: #fff; transform: none; }
-.nav-item::before { /* a lit edge on the key you are on */
-  content: ''; position: absolute; left: 0; top: 11px; bottom: 11px; width: 2px; background: #fff; border-radius: 0 2px 2px 0;
-  transform: scaleY(0); opacity: 0; transition: transform .45s var(--spring), opacity .25s;
-}
-.nav-item.active::before { transform: scaleY(1); opacity: 1; }
-.nav-item .nav-icon { color: var(--muted); transition: color .2s, transform .35s var(--spring); }
-.nav-item.active .nav-icon { color: #fff; }
+/* navigation: the original flat items — muted, a soft wash on hover, a stronger one on the current section */
+.nav { gap: 1px; }
+.nav-item { height: auto; padding: 8px 10px; border-radius: 7px; background: none; box-shadow: none; color: var(--muted); letter-spacing: .12em; transition: background .25s var(--ease-out), color .25s; }
+.nav-item::before { display: none; }
+.nav-item .nav-icon { color: var(--faint); transition: color .25s; }
+.nav-item.active { background: rgba(255,255,255,.07); color: var(--text); box-shadow: none; transform: none; }
+.nav-item.active .nav-icon { color: var(--text); }
+.nav-item:active { transform: none; box-shadow: none; }
 
 /* recent: a quiet index, not keys */
 .nav-section { letter-spacing: .26em; color: var(--faint); padding: 28px 8px 10px; }
@@ -84,6 +76,7 @@
 /* ── phone: no frames; the bottom bar is the original flat X-style bar from theme.css (owner prefers it) ── */
 @media (max-width: 700px) {
   .app { padding: 0; gap: 0; }
+  .stage-bg, .main { margin: 0; }
   .sidebar { display: none; }
   .main { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   .stage-bg { grid-area: auto; position: absolute; inset: 0; border: 0; border-radius: 0; box-shadow: none; background: #060608; }
@@ -97,7 +90,14 @@
 }
 
 @media (hover: hover) {
-  .nav-item:hover:not(:active) { box-shadow: var(--key-hi); color: #fff; background: var(--key-face); transform: translateY(-1px); }
-  .nav-item:hover .nav-icon { color: #fff; }
-  .recent-item:hover { background: rgba(255,255,255,.05); box-shadow: none; transform: none; color: #fff; }
+  .nav-item:hover:not(.active) { background: rgba(255,255,255,.035); color: var(--text); }
+  .nav-item:hover .nav-icon { color: var(--text); }
+  .recent-item:hover { background: rgba(255,255,255,.05); color: #fff; }
+}
+
+/* page-head actions: same width, centred on the subtitle line, one even row (desktop) */
+@media (min-width: 701px) {
+  .page-head > .btn-group { margin-bottom: -8px; gap: 10px; }
+  .page-head > .btn-group .btn { min-width: 132px; justify-content: center; height: 34px; }
+  .page-head > .btn-group .btn:not(.btn-primary) { border-color: rgba(255,255,255,.4); }
 }
