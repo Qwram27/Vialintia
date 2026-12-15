@@ -3,24 +3,19 @@
    (phone sizes stay in theme.css; only look + feel here)
    ───────────────────────────────────────────────────────────── */
 
-/* ── buttons: keys with a bevel and a hard lower edge; they press down ── */
+/* ── buttons: flat, squarish, hairline border (same look as on the phone); no raised bevel ── */
 .btn {
   position: relative; isolation: isolate;
-  border-radius: var(--ctl); letter-spacing: .16em; border: 0;
-  background: var(--key-face); box-shadow: var(--key); color: var(--text);
-  transition: box-shadow .18s var(--ease-out), color .2s, transform .18s var(--ease-out), opacity .2s, background .2s;
+  border-radius: var(--ctl); letter-spacing: .16em;
+  border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); box-shadow: none; color: var(--text);
+  transition: background .2s, border-color .2s, color .2s, opacity .2s;
 }
-.btn:active { transform: translateY(2px); box-shadow: var(--key-down); transition-duration: .06s; }
-.btn:disabled { opacity: .32; transform: none; box-shadow: var(--key); }
-.btn svg { transition: transform .35s var(--spring); }
-
-.btn-primary { background: var(--fill); color: var(--fill-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px var(--fill-line), 0 3px 0 #000, 0 8px 12px -6px rgba(0,0,0,.95); }
-.btn-primary:active { box-shadow: var(--key-down), inset 0 0 0 1px rgba(255,255,255,.5); }
-/* one light sweep across the face on hover — a surface effect, not a glow (a background layer, so it never leaves the key) */
-.btn-primary { --sheen: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.16) 50%, transparent 62%); background-image: var(--sheen); background-size: 260% 100%; background-position: 140% 0; background-repeat: no-repeat; }
-
-.btn-ghost { background: transparent; box-shadow: none; color: var(--muted); }
-.btn-ghost:active { transform: none; box-shadow: none; background: rgba(255,255,255,.1); }
+.btn:active { background: rgba(255,255,255,.1); }
+.btn:disabled { opacity: .32; }
+.btn-primary { background: var(--fill); color: var(--fill-ink); border-color: var(--fill-line); box-shadow: none; }
+.btn-primary:active { background: var(--fill); border-color: rgba(255,255,255,.5); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:active { background: rgba(255,255,255,.1); }
 
 /* ── fields: recessed into the surface ── */
 .input, .select, .textarea {
@@ -49,9 +44,9 @@
 .seg button { letter-spacing: .15em; transition: color .25s; }
 .seg button.on, .seg button.on:hover { color: var(--fill-ink); }
 
-.vchip { border-radius: 7px; letter-spacing: .16em; background: var(--key-face); border: 0; box-shadow: var(--key); transition: box-shadow .18s, color .2s, transform .18s var(--ease-out); }
-.vchip:active { transform: translateY(2px); box-shadow: var(--key-down); }
-.vchip.on { background: var(--key-face-on); color: var(--fill-ink); box-shadow: inset 0 2px 7px rgba(0,0,0,.9), inset 0 0 0 1px var(--fill-line); transform: none; }
+.vchip { border-radius: 7px; letter-spacing: .16em; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); box-shadow: none; transition: background .2s, border-color .2s, color .2s; }
+.vchip:active { background: rgba(255,255,255,.1); }
+.vchip.on { background: var(--fill); color: var(--fill-ink); border-color: var(--fill-line); box-shadow: none; }
 
 .tag, .chip { border-radius: 6px; border-color: var(--line); background: rgba(255,255,255,.02); }
 .kbd { border-radius: 5px; border-color: var(--line-2); background: rgba(255,255,255,.03); color: var(--text-2); }
@@ -81,11 +76,9 @@ input[type=range]::-webkit-slider-thumb { border-radius: 4px; box-shadow: none; 
 
 /* hover = a real pointer only (iOS leaves :hover stuck after a tap). :active press-down stays global. */
 @media (hover: hover) {
-  .btn:hover:not(:active) { box-shadow: var(--key-hi); transform: translateY(-1px);  }
-  .btn:not(:disabled):hover svg { transform: translateY(-1px); }
-  .btn-primary:hover:not(:active) { background-color: var(--fill-hi); background-image: var(--sheen); background-size: 260% 100%; background-repeat: no-repeat; box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 0 0 1px rgba(255,255,255,.62), 0 3px 0 #000, 0 10px 14px -6px rgba(0,0,0,.95); }
-  .btn-primary:hover:not(:active) { animation: sheen .85s var(--ease-out); }
-  .btn-ghost:hover { background: rgba(255,255,255,.06); box-shadow: none; transform: none; color: var(--text); }
+  .btn:hover:not(:active):not(:disabled) { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.28); }
+  .btn-primary:hover:not(:active) { background: var(--fill-hi); border-color: rgba(255,255,255,.62); }
+  .btn-ghost:hover { background: rgba(255,255,255,.06); border-color: transparent; color: var(--text); }
   .btn-danger:hover { color: #fff; }
-  .vchip:hover:not(:active) { box-shadow: var(--key-hi); color: var(--text); transform: translateY(-1px); }
+  .vchip:hover:not(:active):not(.on) { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.28); color: var(--text); }
 }
