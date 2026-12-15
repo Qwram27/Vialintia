@@ -1,0 +1,35 @@
+name: Build Windows installer (Releases)
+
+# Run: push a tag like v0.5.5  — or Actions → this workflow → Run workflow (then pick a tag name)
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.5.5)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx electron-vite build
+      - run: npx electron-builder --win --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Vialintia ${{ github.event.inputs.tag || github.ref_name }}
+          files: |
+            dist/Vialintia-Installer.exe
+            dist/Vialintia-*-portable.exe

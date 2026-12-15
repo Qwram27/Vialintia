@@ -18,7 +18,7 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  artifactName: Vialintia-Installer-${version}.exe
+  artifactName: Vialintia-Installer.exe
   shortcutName: Vialintia
   createDesktopShortcut: true
 portable:
