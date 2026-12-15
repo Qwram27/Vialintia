@@ -32,10 +32,6 @@
 .sidebar { animation: rail-in 1s var(--ease-out) backwards; }
 .stage-bg { animation: stage-in 1.1s var(--ease-out) .08s backwards; }
 .main { animation: shell-in .9s var(--ease-out) .3s backwards; }
-.nav .nav-item { animation: key-in .8s var(--spring) backwards; animation-delay: calc(.4s + var(--k, 0) * 90ms); }
-.nav .nav-item:nth-child(2) { --k: 1; }
-.nav .nav-item:nth-child(3) { --k: 2; }
-.nav .nav-item:nth-child(4) { --k: 3; }
 .brand-name svg path { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.5s var(--ease-out) .15s forwards; }
 
 /* the contour field is plotted line by line (both layers are one path each, pathLength 1) */
