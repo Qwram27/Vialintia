@@ -3,8 +3,6 @@
  * - A formula card turns a few degrees towards the pointer and the pointer lights its hairline
  *   (class `tilt` + --rx/--ry/--mx/--my; mouse only, throttled with rAF, removed on leave —
  *   the resting state is always `transform: none`).
- * - The contour field behind the stage drifts a few pixels against the pointer (--px/--py on
- *   `.stage-bg`, desktop only).
  * - "Effects" can be switched off (Settings → Appearance); the choice lives on this device.
  */
 const KEY = 'vialintia.effects'
@@ -31,21 +29,10 @@ export function installFx() {
   document.documentElement.classList.toggle('no-fx', !effectsOn())
   if (!window.matchMedia('(hover: hover)').matches) return
   let raf = 0
-  let drift = 0
   document.addEventListener(
     'pointermove',
     (e) => {
       if (e.pointerType !== 'mouse' || !effectsOn()) return
-      if (!drift) {
-        const { clientX, clientY } = e
-        drift = requestAnimationFrame(() => {
-          drift = 0
-          const st = document.querySelector('.stage-bg') as HTMLElement | null
-          if (!st) return
-          st.style.setProperty('--px', ((0.5 - clientX / innerWidth) * 26).toFixed(1))
-          st.style.setProperty('--py', ((0.5 - clientY / innerHeight) * 18).toFixed(1))
-        })
-      }
       const card = (e.target as Element | null)?.closest?.('.fcard') as HTMLElement | null
       if (!card) return
       cancelAnimationFrame(raf)
