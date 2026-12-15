@@ -6,13 +6,13 @@
 /* ── buttons: flat, squarish, hairline border (same look as on the phone); no raised bevel ── */
 .btn {
   position: relative; isolation: isolate;
-  border-radius: var(--ctl); letter-spacing: .16em;
-  border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); box-shadow: none; color: var(--text);
+  border-radius: 3px; letter-spacing: .18em; font-weight: 600;
+  border: 1px solid rgba(255,255,255,.26); background: rgba(255,255,255,.05); box-shadow: none; color: var(--text);
   transition: background .2s, border-color .2s, color .2s, opacity .2s;
 }
 .btn:active { background: rgba(255,255,255,.1); }
 .btn:disabled { opacity: .32; }
-.btn-primary { background: var(--fill); color: var(--fill-ink); border-color: var(--fill-line); box-shadow: none; }
+.btn-primary { background: var(--fill); color: var(--fill-ink); border-color: rgba(255,255,255,.7); box-shadow: none; }
 .btn-primary:active { background: var(--fill); border-color: rgba(255,255,255,.5); }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
 .btn-ghost:active { background: rgba(255,255,255,.1); }
@@ -44,7 +44,7 @@
 .seg button { letter-spacing: .15em; transition: color .25s; }
 .seg button.on, .seg button.on:hover { color: var(--fill-ink); }
 
-.vchip { border-radius: 7px; letter-spacing: .16em; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); box-shadow: none; transition: background .2s, border-color .2s, color .2s; }
+.vchip { border-radius: 3px; letter-spacing: .18em; font-weight: 600; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.26); box-shadow: none; transition: background .2s, border-color .2s, color .2s; }
 .vchip:active { background: rgba(255,255,255,.1); }
 .vchip.on { background: var(--fill); color: var(--fill-ink); border-color: var(--fill-line); box-shadow: none; }
 
@@ -76,9 +76,9 @@ input[type=range]::-webkit-slider-thumb { border-radius: 4px; box-shadow: none; 
 
 /* hover = a real pointer only (iOS leaves :hover stuck after a tap). :active press-down stays global. */
 @media (hover: hover) {
-  .btn:hover:not(:active):not(:disabled) { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.28); }
+  .btn:hover:not(:active):not(:disabled) { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.6); }
   .btn-primary:hover:not(:active) { background: var(--fill-hi); border-color: rgba(255,255,255,.62); }
   .btn-ghost:hover { background: rgba(255,255,255,.06); border-color: transparent; color: var(--text); }
   .btn-danger:hover { color: #fff; }
-  .vchip:hover:not(:active):not(.on) { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.28); color: var(--text); }
+  .vchip:hover:not(:active):not(.on) { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.6); color: var(--text); }
 }
