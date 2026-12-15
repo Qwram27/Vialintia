@@ -94,3 +94,10 @@
   .nav-item:hover .nav-icon { color: var(--text); }
   .recent-item:hover { background: rgba(255,255,255,.05); color: #fff; }
 }
+
+/* page-head actions: same width, centred on the subtitle line, one even row (desktop) */
+@media (min-width: 701px) {
+  .page-head > .btn-group { margin-bottom: -8px; gap: 10px; }
+  .page-head > .btn-group .btn { min-width: 132px; justify-content: center; height: 34px; }
+  .page-head > .btn-group .btn:not(.btn-primary) { border-color: rgba(255,255,255,.4); }
+}
