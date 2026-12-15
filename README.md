@@ -10,7 +10,7 @@ Offline fragrance formulation app. Works on a computer (Windows) and on a phone 
 
 ## Install on a computer (Windows)
 
-1. Open the **Releases** page of this repository and download `Vialintia-Installer.exe`.
+1. Open the **Releases** page of this repository (right side of the repo page) and download `Vialintia-Installer.exe`.
 2. Run it and follow the installer.
 3. Done.
 

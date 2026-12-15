@@ -21,10 +21,6 @@
 }
 .stage-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .main { grid-area: 1 / 2; margin: 12px 0; border: 1px solid transparent; border-radius: var(--r-panel); background: none; box-shadow: none; }
-@media (hover: hover) and (min-width: 701px) {
-  /* the field drifts against the pointer (fx.ts) — a decorative layer, no text on it */
-  .stage-bg svg { transform: translate3d(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px), 0) scale(1.04); transition: transform .5s var(--ease-out); }
-}
 
 /* brand */
 .brand { padding: 22px 10px 30px; }
