@@ -1151,7 +1151,17 @@ function Inspector({
   update: (fn: (f: Formula) => Formula, history?: boolean) => void
   settings: Settings
 }) {
-  const [tab, setTab] = useState<'setup' | 'ifra' | 'analysis'>('setup')
+  const [tab, setTabState] = useState<'setup' | 'ifra' | 'analysis'>(() => {
+    try {
+      const v = localStorage.getItem('vialintia.inspTab')
+      if (v === 'setup' || v === 'ifra' || v === 'analysis') return v
+    } catch { /* private mode */ }
+    return 'setup'
+  })
+  const setTab = (t: 'setup' | 'ifra' | 'analysis') => {
+    setTabState(t)
+    try { localStorage.setItem('vialintia.inspTab', t) } catch { /* ignore */ }
+  }
   const b = calc.batch
   const ifra = calc.ifra
   const over = ifra.entries.filter((e) => e.status === 'over').length
@@ -1384,7 +1394,7 @@ function Inspector({
   if (mobile) {
     return (
       <div className="m-insp">
-        <Collapsible title="Setup" meta={`${fmt(formula.concentration, 1)}% · ${fmt(b.concentrateG, 2)} g`} defaultOpen>
+        <Collapsible title="Setup" meta={`${fmt(formula.concentration, 1)}% · ${fmt(b.concentrateG, 2)} g`}>
           {setupPanel}
         </Collapsible>
         <Collapsible
@@ -1432,7 +1442,22 @@ function Collapsible({
   defaultOpen?: boolean
   children: React.ReactNode
 }) {
-  const [open, setOpen] = useState(!!defaultOpen)
+  // remembered per card on this device: stays as the user left it (closed until they open it)
+  const key = `vialintia.insp.${title}`
+  const [open, setOpenState] = useState(() => {
+    try {
+      const v = localStorage.getItem(key)
+      if (v === '1') return true
+      if (v === '0') return false
+    } catch { /* private mode */ }
+    return !!defaultOpen
+  })
+  const setOpen = (fn: (o: boolean) => boolean) =>
+    setOpenState((o) => {
+      const n = fn(o)
+      try { localStorage.setItem(key, n ? '1' : '0') } catch { /* ignore */ }
+      return n
+    })
   return (
     <div className={`card m-block${open ? ' open' : ''}${alert ? ' alert' : ''}`}>
       <button className="m-block-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
